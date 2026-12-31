@@ -9,3 +9,7 @@ __pycache__/
 # Private notes, kept off GitHub
 TODO.md
 docs/*_Handoff.md
+/npm/*.wasm
+/npm/LICENSE
+node_modules/
+*.tgz

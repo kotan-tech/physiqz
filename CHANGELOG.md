@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.0.2
+
+- npm package: the same engine compiled to WebAssembly, for Node.js and browsers, with type
+  definitions and the `physiqz` / `pqz` command.
+
 ## 0.0.1
 
 First release.

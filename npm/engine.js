@@ -1,0 +1,113 @@
+// Shared by the Node and browser entry points: talks to the WebAssembly module.
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+/** Write `strings` to the input buffer of the module as a JSON list. */
+export function send(wasm, strings) {
+  const bytes = encoder.encode(JSON.stringify(strings));
+  const at = wasm.input(bytes.length);
+  new Uint8Array(wasm.memory.buffer, at, bytes.length).set(bytes);
+}
+
+/** Columns of numbers with their units, summary values, and the scenario they came from. */
+export class Result {
+  constructor(data) {
+    this.data = data;
+    const single = "columns" in data;
+    const columns = single ? data.columns : [data.parameter, ...data.summary];
+    this.columns = {};
+    this.units = {};
+    for (const c of columns) {
+      this.columns[c.name] = Float64Array.from(c.values, (v) => v ?? NaN);
+      this.units[c.name] = c.unit;
+    }
+    this.summary = single ? Object.fromEntries(data.summary.map((s) => [s.name, s.value])) : {};
+    this.scenario = data.scenario;
+    this.warnings = data.warnings;
+  }
+}
+
+export class Engine {
+  #wasm;
+
+  constructor(instance) {
+    this.#wasm = instance.exports;
+    this.version = this.#call("version");
+  }
+
+  #call(...request) {
+    const wasm = this.#wasm;
+    send(wasm, request);
+    const failed = wasm.call() !== 0;
+    const bytes = new Uint8Array(wasm.memory.buffer, wasm.output_ptr(), wasm.output_len());
+    const text = decoder.decode(bytes);
+    if (failed) throw new Error(text);
+    return text;
+  }
+
+  #json(...request) {
+    return JSON.parse(this.#call(...request));
+  }
+
+  /** The scenario object behind a model name, scenario text (TOML or JSON) or an object. */
+  #scenario(source, parameters = {}) {
+    let scenario;
+    if (typeof source !== "string") {
+      scenario = { format: 1, ...source };
+    } else if (source.includes("\n") || source.trimStart().startsWith("{")) {
+      scenario = this.#json("check", source);
+    } else {
+      scenario = { format: 1, model: source };
+    }
+    return { ...scenario, parameters: { ...scenario.parameters, ...parameters } };
+  }
+
+  run(source, parameters) {
+    return new Result(this.#json("run", JSON.stringify(this.#scenario(source, parameters))));
+  }
+
+  sweep(source, { over, from, to, steps = 21, spacing = "linear", parameters } = {}) {
+    const scenario = this.#scenario(source, parameters);
+    if (over !== undefined) scenario.sweep = { parameter: over, from, to, steps, spacing };
+    return new Result(this.#json("sweep", JSON.stringify(scenario)));
+  }
+
+  uncertainty(source, { samples, seed, parameters } = {}) {
+    const scenario = this.#scenario(source, parameters);
+    // JSON.stringify leaves out what is undefined, but a spread would still overwrite with it.
+    scenario.uncertainty = { ...scenario.uncertainty };
+    if (samples !== undefined) scenario.uncertainty.samples = samples;
+    if (seed !== undefined) scenario.uncertainty.seed = seed;
+    const { summary } = this.#json("uncertainty", JSON.stringify(scenario));
+    return Object.fromEntries(summary.map(({ name, ...rest }) => [name, rest]));
+  }
+
+  check(source, parameters) {
+    return this.#json("check", JSON.stringify(this.#scenario(source, parameters)));
+  }
+
+  models() {
+    return this.#json("models");
+  }
+
+  model(name) {
+    return this.#json("model", name);
+  }
+
+  template(name) {
+    return this.#call("template", name);
+  }
+
+  validate() {
+    return this.#json("validate");
+  }
+
+  constants() {
+    return Object.fromEntries(this.#json("constants").map(({ symbol, ...rest }) => [symbol, rest]));
+  }
+
+  convert(quantity, unit) {
+    return Number(this.#call("convert", quantity, unit));
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "physiqz",
+  "version": "0.0.2",
+  "description": "Physics simulation engine: validated models, unit-checked scenarios, sweeps and uncertainty analysis",
+  "license": "MIT",
+  "author": "Bayram Kotan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bayramkotan/physiqz.git",
+    "directory": "npm"
+  },
+  "homepage": "https://github.com/bayramkotan/physiqz#readme",
+  "keywords": ["physics", "simulation", "mechanics", "education", "wasm"],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "node": "./node.js",
+      "default": "./browser.js"
+    },
+    "./physiqz.wasm": "./physiqz.wasm",
+    "./package.json": "./package.json"
+  },
+  "types": "./index.d.ts",
+  "bin": {
+    "physiqz": "cli.js",
+    "pqz": "cli.js"
+  },
+  "files": ["*.js", "*.d.ts", "*.wasm", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  }
+}

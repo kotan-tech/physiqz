@@ -1,7 +1,7 @@
 # physiqz
 
 A physics simulation engine for teaching and research. The core is written in Rust; you use it from
-the command line, from Python, or as a Rust library.
+the command line, from Python, from JavaScript, or as a Rust library.
 
 *[Türkçe](#türkçe)*
 
@@ -11,7 +11,7 @@ the command line, from Python, or as a Rust library.
 - **Every run can be repeated.** One scenario file holds the whole experiment, and every result
   carries its scenario and the version that produced it.
 
-Version 0.0.1 covers classical mechanics. Waves, optics, electromagnetism, thermodynamics, fluids,
+This version covers classical mechanics. Waves, optics, electromagnetism, thermodynamics, fluids,
 relativity, quantum physics, astronomy and cosmology are planned.
 
 ## Install
@@ -19,6 +19,8 @@ relativity, quantum physics, astronomy and cosmology are planned.
 ```bash
 pip install physiqz      # command line and Python
 cargo install physiqz    # command line only
+npm install physiqz      # JavaScript, in Node.js and browsers
+npm install -g physiqz   # command line only
 ```
 
 ## Command line
@@ -65,6 +67,24 @@ s = physiqz.sweep("projectile", over="angle", start="10 deg", stop="80 deg", ste
 u = physiqz.uncertainty("projectile", speed="20 +/- 0.1 m/s", samples=10000, seed=1)
 u["range"]["std_dev"]
 ```
+
+## JavaScript
+
+The engine runs as WebAssembly, in Node.js 20 or later and in browsers.
+
+```js
+import { load } from "physiqz";
+
+const engine = await load();
+const r = engine.run("projectile", { speed: "45 m/s", drag_coefficient: 0.35 });
+r.summary.range;            // metres
+r.columns.x;                // Float64Array
+
+engine.sweep("projectile", { over: "angle", from: "10 deg", to: "80 deg", steps: 71 });
+engine.uncertainty("projectile", { samples: 1000, seed: 1, parameters: { speed: "20 +/- 0.1 m/s" } });
+```
+
+Sweeps and Monte Carlo runs use one processor core here and all cores elsewhere.
 
 ## Scenario files
 
@@ -121,7 +141,7 @@ enforces this. All front ends use the same JSON interface (`src/api.rs`).
 ## Türkçe
 
 Eğitim ve araştırma için fizik simülasyon motoru. Çekirdek Rust ile yazıldı; komut satırından,
-Python'dan ya da Rust kütüphanesi olarak kullanılır.
+Python'dan, JavaScript'ten ya da Rust kütüphanesi olarak kullanılır.
 
 - **Birimler denetlenir.** `speed = "20 kg"` hatadır, `"72 km/h"` değildir.
 - **Her hesap denetlenir.** Sonuçla birlikte, varsa kesin çözümden farkı ve korunan niceliklerdeki
@@ -129,12 +149,13 @@ Python'dan ya da Rust kütüphanesi olarak kullanılır.
 - **Her hesap tekrarlanabilir.** Deneyin tamamı tek bir senaryo dosyasındadır; her sonuç kendi
   senaryosunu ve sürümünü taşır.
 
-0.0.1 sürümü klasik mekaniği kapsar. Dalgalar, optik, elektromanyetizma, termodinamik, akışkanlar,
+Bu sürüm klasik mekaniği kapsar. Dalgalar, optik, elektromanyetizma, termodinamik, akışkanlar,
 görelilik, kuantum fiziği, astronomi ve kozmoloji planlanıyor.
 
 ```bash
 pip install physiqz      # komut satırı ve Python
 cargo install physiqz    # yalnız komut satırı
+npm install physiqz      # JavaScript (Node.js ve tarayıcı)
 
 pqz models                               # modeller
 pqz run pendulum --set angle="90 deg"    # simülasyon

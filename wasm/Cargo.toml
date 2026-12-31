@@ -1,0 +1,18 @@
+[package]
+name = "physiqz-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "physiqz_wasm"
+crate-type = ["cdylib"]
+
+[features]
+cli = ["physiqz/cli"]
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+physiqz = { path = "..", default-features = false, features = ["mechanics"] }
+serde_json = "1"
