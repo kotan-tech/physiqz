@@ -1,0 +1,38 @@
+[build-system]
+requires = ["maturin>=1.7,<2"]
+build-backend = "maturin"
+
+[project]
+name = "physiqz"
+dynamic = ["version"]
+description = "Physics simulation engine: validated models, unit-checked scenarios, sweeps and uncertainty analysis"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Bayram Kotan" }]
+keywords = ["physics", "simulation", "mechanics", "education", "research"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.optional-dependencies]
+data = ["numpy", "pandas"]
+
+[project.scripts]
+physiqz = "physiqz.__main__:main"
+pqz = "physiqz.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/bayramkotan/physiqz"
+Changelog = "https://github.com/bayramkotan/physiqz/blob/main/CHANGELOG.md"
+
+[tool.maturin]
+manifest-path = "python/Cargo.toml"
+python-source = "python"
+module-name = "physiqz._physiqz"

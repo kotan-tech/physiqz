@@ -1,0 +1,13 @@
+format = 1
+title = "Which launch angle goes farthest with air resistance?"
+model = "mechanics.projectile"
+
+[parameters]
+speed = "45 m/s"
+drag_coefficient = 0.35
+
+[sweep]
+parameter = "angle"
+from = "10 deg"
+to = "80 deg"
+steps = 71

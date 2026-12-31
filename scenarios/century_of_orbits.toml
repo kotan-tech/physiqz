@@ -1,0 +1,9 @@
+format = 1
+title = "A hundred years with a symplectic method"
+model = "mechanics.kepler"
+
+[solver]
+method = "yoshida4"
+step = "1 d"
+duration = "100 yr"
+samples = 1201

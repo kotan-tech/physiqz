@@ -1,0 +1,9 @@
+format = 1
+title = "Baseball hit at 45 m/s"
+model = "mechanics.projectile"
+
+[parameters]
+speed = "45 m/s"
+angle = "35 deg"
+height = "1 m"
+drag_coefficient = 0.35

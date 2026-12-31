@@ -1,0 +1,13 @@
+format = 1
+title = "Orbit of comet Halley"
+description = "Rounded orbital elements, planets ignored"
+model = "mechanics.kepler"
+
+[parameters]
+mass_2 = "2.2e14 kg"
+semi_major_axis = "17.8 AU"
+eccentricity = 0.967
+
+[solver]
+rtol = 1e-11
+samples = 1001

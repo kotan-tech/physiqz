@@ -1,0 +1,11 @@
+format = 1
+title = "Period of a laboratory pendulum with measurement uncertainties"
+model = "mechanics.pendulum"
+
+[parameters]
+length = "0.752 +/- 0.001 m"
+angle = "12 +/- 0.5 deg"
+
+[uncertainty]
+samples = 5000
+seed = 2026

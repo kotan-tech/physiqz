@@ -1,0 +1,46 @@
+[workspace]
+members = ["python"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/bayramkotan/physiqz"
+
+[package]
+name = "physiqz"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version = "1.85"
+description = "Physics simulation engine: validated models, unit-checked scenarios, sweeps and uncertainty analysis"
+readme = "README.md"
+keywords = ["physics", "simulation", "mechanics", "ode", "education"]
+categories = ["science", "simulation", "command-line-utilities"]
+include = ["src/**", "tests/*.rs", "scenarios/*.toml", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[features]
+default = ["mechanics", "cli"]
+mechanics = []
+cli = ["dep:clap"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "1"
+clap = { version = "4", features = ["derive"], optional = true }
+
+[[bin]]
+name = "physiqz"
+path = "src/bin/physiqz.rs"
+required-features = ["cli"]
+
+[[bin]]
+name = "pqz"
+path = "src/bin/pqz.rs"
+required-features = ["cli"]
+
+[profile.release]
+lto = "thin"
+strip = true

@@ -1,0 +1,7 @@
+format = 1
+title = "Tennis racket effect: rotation about the middle axis is unstable"
+model = "mechanics.rigid_body"
+
+[solver]
+duration = "40 s"
+samples = 2001

@@ -1,0 +1,191 @@
+name: Release
+run-name: "${{ github.ref_name }}: Rust engine, scenarios, CLI, Python and mechanics"
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.repository == 'bayramkotan/physiqz'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the version
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | python3 -c "import json,sys; print(next(p['version'] for p in json.load(sys.stdin)['packages'] if p['name'] == 'physiqz'))")
+          test "v$version" = "$GITHUB_REF_NAME"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --release --locked
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ".[data]" pytest scipy
+      - run: pytest -q python/tests
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-22.04, name: linux-x86_64 }
+          - { os: ubuntu-22.04-arm, name: linux-aarch64 }
+          - { os: windows-latest, name: windows-x86_64 }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked -p physiqz
+      - name: Pack the command line (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p out
+          tar -czf "out/physiqz-$GITHUB_REF_NAME-${{ matrix.name }}.tar.gz" -C target/release physiqz pqz
+      - name: Pack the command line (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive target/release/physiqz.exe, target/release/pqz.exe "out/physiqz-$env:GITHUB_REF_NAME-${{ matrix.name }}.zip"
+      - uses: PyO3/maturin-action@v1
+        with:
+          args: --release --locked --out wheels
+          manylinux: auto
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-${{ matrix.name }}
+          path: out/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-${{ matrix.name }}
+          path: wheels/*
+
+  sdist:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out wheels
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-sdist
+          path: wheels/*
+
+  pypi:
+    needs: [build, sdist]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: python-*
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  crates:
+    needs: [build, sdist]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is this version on crates.io already?
+        id: published
+        run: |
+          curl -s https://index.crates.io/ph/ys/physiqz > index.txt
+          if grep -q "\"vers\":\"${GITHUB_REF_NAME#v}\"" index.txt; then echo "yes=true"; else echo "yes=false"; fi >> "$GITHUB_OUTPUT"
+          rm index.txt
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.published.outputs.yes == 'false'
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.published.outputs.yes == 'false'
+        id: auth
+      - run: cargo publish --locked -p physiqz
+        if: steps.published.outputs.yes == 'false'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+
+  github:
+    needs: [pypi, crates]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: cli-*
+          merge-multiple: true
+          path: out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "physiqz $GITHUB_REF_NAME" --notes-file notes.md
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+
+  # macOS comes last and may be missing: a failure here leaves the release green and complete.
+  macos:
+    needs: github
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    outputs:
+      wheel: ${{ steps.wheel.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+        continue-on-error: true
+      - uses: dtolnay/rust-toolchain@stable
+        continue-on-error: true
+      - name: Command line
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cargo build --release --locked -p physiqz
+          tar -czf "physiqz-$GITHUB_REF_NAME-macos-aarch64.tar.gz" -C target/release physiqz pqz
+          gh release upload "$GITHUB_REF_NAME" "physiqz-$GITHUB_REF_NAME-macos-aarch64.tar.gz" --clobber
+      - uses: PyO3/maturin-action@v1
+        id: build
+        continue-on-error: true
+        with:
+          target: universal2-apple-darwin
+          args: --release --locked --out wheels
+      - uses: actions/upload-artifact@v7
+        id: wheel
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        with:
+          name: macos-wheel
+          path: wheels/*
+
+  pypi-macos:
+    needs: macos
+    if: needs.macos.outputs.wheel == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: macos-wheel
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        continue-on-error: true
+        with:
+          skip-existing: true

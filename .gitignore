@@ -1,0 +1,11 @@
+target/
+dist/
+__pycache__/
+.pytest_cache/
+*.pyd
+*.so
+.venv/
+
+# Private notes, kept off GitHub
+TODO.md
+docs/*_Handoff.md

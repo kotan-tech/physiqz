@@ -1,0 +1,114 @@
+"""The Python package, and the engine against an independent integrator (SciPy)."""
+
+import math
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+from scipy.integrate import solve_ivp
+
+import physiqz
+
+
+def reference(f, y0, t):
+    s = solve_ivp(f, (0, t[-1]), y0, method="DOP853", t_eval=t, rtol=1e-12, atol=1e-13)
+    assert s.success
+    return s.y
+
+
+def test_projectile_with_drag_and_wind():
+    r = physiqz.run("projectile", speed="40 m/s", drag_coefficient=0.35, wind="-5 m/s").to_numpy()
+    k = 1.225 * 0.35 * 0.0042 / (2 * 0.145)
+
+    def f(_, y):
+        ux, uy = y[2] + 5, y[3]
+        u = math.hypot(ux, uy)
+        return [y[2], y[3], -k * u * ux, -9.80665 - k * u * uy]
+
+    a = math.radians(45)
+    y = reference(f, [0, 0, 40 * math.cos(a), 40 * math.sin(a)], r["t"])
+    for i, name in enumerate(("x", "y", "vx", "vy")):
+        assert np.abs(r[name] - y[i]).max() < 1e-6
+
+
+def test_damped_driven_pendulum():
+    r = physiqz.run("pendulum", damping="0.3 1/s", drive="1.5 rad/s^2").to_numpy()
+    y = reference(
+        lambda t, y: [y[1], -9.80665 * math.sin(y[0]) - 0.3 * y[1] + 1.5 * math.cos(2 * t)],
+        [math.pi / 3, 0], r["t"])
+    assert np.abs(r["theta"] - y[0]).max() < 1e-6
+
+
+def test_double_pendulum_from_the_lagrangian():
+    # Solve the 2x2 mass matrix instead of using the expanded accelerations of the engine.
+    m1, m2, l1, l2, g = 2.0, 1.0, 1.0, 0.7, 9.80665
+    r = physiqz.run({"model": "double_pendulum", "solver": {"duration": "5 s"}},
+                    mass_1="2 kg", length_2="0.7 m").to_numpy()
+
+    def f(_, y):
+        a, b, u, v = y
+        c, s = math.cos(a - b), math.sin(a - b)
+        m = [[(m1 + m2) * l1, m2 * l2 * c], [l1 * c, l2]]
+        q = [-m2 * l2 * v * v * s - (m1 + m2) * g * math.sin(a), l1 * u * u * s - g * math.sin(b)]
+        return [u, v, *np.linalg.solve(m, q)]
+
+    y = reference(f, [math.radians(120), math.radians(-10), 0, 0], r["t"])
+    assert np.abs(r["theta1"] - y[0]).max() < 1e-5
+    assert np.abs(r["theta2"] - y[1]).max() < 1e-5
+
+
+def test_rigid_body_orientation():
+    r = physiqz.run("rigid_body").to_numpy()
+    i = np.array([1.0, 2.0, 3.0])
+
+    def f(_, y):
+        w, m = y[:3], y[3:].reshape(3, 3)
+        spin = np.array([[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]])
+        return np.concatenate([np.cross(i * w, w) / i, (m @ spin).ravel()])
+
+    y = reference(f, [0.01, 5, 0.01, *np.eye(3).ravel()], r["t"])
+    assert np.abs(r["w2"] - y[1]).max() < 1e-4
+    q0, q1, q2, q3 = (r[k] for k in ("q0", "q1", "q2", "q3"))
+    assert np.abs(q0**2 + q1**2 - q2**2 - q3**2 - y[3]).max() < 1e-4
+    assert np.abs(2 * (q1 * q2 + q0 * q3) - y[6]).max() < 1e-4
+
+
+def test_sources_and_result(tmp_path):
+    path = tmp_path / "a.toml"
+    path.write_text(physiqz.template("projectile"), encoding="utf-8")
+    by_path, by_text = physiqz.run(path), physiqz.run(path.read_text(encoding="utf-8"))
+    by_name = physiqz.run("projectile")
+    assert by_path.columns == by_text.columns == by_name.columns
+    assert by_path.units["vx"] == "m/s"
+    assert by_path.to_pandas().shape == (201, 6)
+    # The scenario inside a result repeats it exactly.
+    assert physiqz.run(by_path.scenario).columns == by_path.columns
+
+
+def test_sweep_and_uncertainty():
+    s = physiqz.sweep("projectile", over="angle", start="5 deg", stop="85 deg", steps=81)
+    best = int(np.argmax(s["range"]))
+    assert math.degrees(s["angle"][best]) == pytest.approx(45)
+    u = physiqz.uncertainty("projectile", samples=20000, seed=7, speed="20 +/- 0.1 m/s")
+    # range = v^2 / g, so sigma = 2 v sigma_v / g
+    assert u["range"]["std_dev"] == pytest.approx(2 * 20 * 0.1 / 9.80665, rel=0.03)
+
+
+def test_errors():
+    with pytest.raises(ValueError, match="expected m s\\^-1"):
+        physiqz.run("projectile", speed="20 kg")
+    with pytest.raises(ValueError, match="did you mean 'pendulum'"):
+        physiqz.run("pendulm")
+
+
+def test_constants_convert_validate():
+    assert physiqz.constants()["c"]["value"] == 299792458
+    assert physiqz.convert("90 km/h", "m/s") == pytest.approx(25)
+    assert all(c["passed"] for c in physiqz.validate())
+
+
+def test_command_line():
+    p = subprocess.run([sys.executable, "-m", "physiqz", "--version"], capture_output=True, text=True)
+    assert p.stdout.strip() == f"physiqz {physiqz.__version__}"
+    assert subprocess.run([sys.executable, "-m", "physiqz", "run", "nothing"]).returncode == 1
