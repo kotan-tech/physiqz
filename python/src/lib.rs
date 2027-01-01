@@ -92,6 +92,30 @@ mod _physiqz {
         api::convert(quantity, unit).map_err(|e| PyValueError::new_err(e.0))
     }
     #[pyfunction]
+    fn topics(words: &str) -> String {
+        api::topics(words).to_string()
+    }
+    #[pyfunction]
+    fn topic(id: &str) -> PyResult<String> {
+        text(api::topic(id))
+    }
+    #[pyfunction]
+    fn problem(py: Python<'_>, ask: &str) -> PyResult<String> {
+        text(py.detach(|| api::problem(ask)))
+    }
+    #[pyfunction]
+    fn worked(py: Python<'_>, ask: &str, form: &str, language: &str) -> PyResult<String> {
+        text(py.detach(|| api::worked(ask, form, language)))
+    }
+    #[pyfunction]
+    fn curve(py: Python<'_>, ask: &str, name: &str, start: f64, stop: f64, points: usize) -> PyResult<String> {
+        text(py.detach(|| api::curve(ask, name, start, stop, points)))
+    }
+    #[pyfunction]
+    fn practice(topic: &str, seed: u64) -> PyResult<String> {
+        text(api::practice(topic, seed))
+    }
+    #[pyfunction]
     fn cli(py: Python<'_>, args: Vec<String>) -> i32 {
         py.detach(|| physiqz::cli::run(args))
     }

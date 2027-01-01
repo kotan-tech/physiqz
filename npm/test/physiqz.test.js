@@ -106,3 +106,16 @@ test("solving, optimising, maps, fits, chaos and exercises", () => {
   const question = { vary: [{ parameter: "speed", from: "5 m/s", to: "9 m/s", step: "1 m/s" }], ask: [{ quantity: "range" }], count: 3 };
   assert.equal(engine.questions({ format: 1, model: "projectile", question }).exercises.length, 3);
 });
+
+test("textbook problems", async () => {
+  const given = { v0: "20 m/s", theta0: "30 deg" };
+  const solved = engine.problem({ topic: "projectile", given, find: "range" });
+  assert.ok(Math.abs(solved.solutions[0].answers[0].value - (400 * Math.sin(Math.PI / 3)) / 9.80665) < 1e-9);
+  assert.equal(engine.problem({ given: { lam: "300 nm", phi_w: "2.46 eV" }, find: "K_m" }).topics[0].id, "photoelectric");
+  assert.equal(engine.curve({ topic: "projectile", given, find: "range", over: "theta0", from: 0, to: 90, points: 10 }).points.length, 10);
+  assert.match(engine.worked({ topic: "projectile", given, find: "range", language: "tr" }), /menzil/);
+  assert.ok(engine.topics().length > 300);
+  assert.ok(engine.topic("lens").equations.length > 2);
+  assert.deepEqual(engine.practice("lens", 2), engine.practice("lens", 2));
+  assert.throws(() => engine.problem({ topic: "projectile", given: { v0: "3 m/s" }, find: "range" }), /one of these would do/);
+});

@@ -7,6 +7,7 @@ use crate::core::ode::Method;
 use crate::core::scenario::{Scenario, Spacing, Sweep, Uncertainty, Value as Param, FORMAT};
 use crate::core::{analysis, constants, draw, quantities, question, study};
 use crate::models;
+use crate::problems::report::{render, Form, Language};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::ffi::OsString;
 use std::fmt::Write as _;
@@ -161,6 +162,53 @@ enum Command {
         /// Accepted relative error
         #[arg(long)]
         tolerance: Option<f64>,
+    },
+    /// Topics of textbook problems: list them, search, or describe one
+    Topics {
+        /// Words to look for, or the name of a topic
+        words: Vec<String>,
+        /// en or tr
+        #[arg(long)]
+        lang: Option<String>,
+    },
+    /// Solve a textbook problem step by step; saves .md, .tex or .json
+    Problem {
+        /// Topic (see 'topics'), several joined with +; looked for if left out
+        topic: Option<String>,
+        /// What is given, for example "v0=20 m/s" (repeatable)
+        #[arg(short, long, value_name = "NAME=VALUE")]
+        given: Vec<String>,
+        /// What is asked, for example t or "t in min" (repeatable)
+        #[arg(short, long, value_name = "NAME", required = true)]
+        find: Vec<String>,
+        /// One more equation, for example "F = m*a" (repeatable)
+        #[arg(short, long, value_name = "LEFT=RIGHT")]
+        equation: Vec<String>,
+        /// en or tr
+        #[arg(long)]
+        lang: Option<String>,
+        #[arg(short, long)]
+        output: Option<String>,
+        /// Print the full result as JSON
+        #[arg(long)]
+        json: bool,
+    },
+    /// An exercise of a topic with new numbers
+    Practice {
+        topic: String,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        /// Show the solution as well
+        #[arg(short, long)]
+        solution: bool,
+        /// en or tr
+        #[arg(long)]
+        lang: Option<String>,
+        #[arg(short, long)]
+        output: Option<String>,
+        /// Print the full result as JSON
+        #[arg(long)]
+        json: bool,
     },
     /// Open Physiqz Lab, the app; 'pqz run' without anything else does the same
     #[command(visible_aliases = ["app", "gui"])]
@@ -483,6 +531,20 @@ fn execute(host: &dyn Host, command: Command) -> Result<(String, bool)> {
                 })?,
             }
         }
+        Command::Topics { words, lang } => topics(&words.join(" "), language(host, lang.as_deref())?)?,
+        Command::Problem { topic, given, find, equation, lang, output, json } => {
+            let given: serde_json::Map<String, serde_json::Value> = given
+                .iter()
+                .map(|g| pair(g, "NAME=VALUE").map(|(k, v)| (k, v.into())))
+                .collect::<Result<_>>()?;
+            let ask = serde_json::json!({"topic": topic.unwrap_or_default(), "given": given, "find": find, "equations": equation});
+            let solved = api::problem(&ask.to_string())?;
+            written(host, &solved, &solved, true, output.as_deref(), json, language(host, lang.as_deref())?)?
+        }
+        Command::Practice { topic, seed, solution, lang, output, json } => {
+            let p = api::practice(&topic, seed)?;
+            written(host, &p, &p["solution"], solution, output.as_deref(), json, language(host, lang.as_deref())?)?
+        }
         Command::Lab { file, install } => desktop::lab(host, file.as_deref(), install)?,
         Command::Update => desktop::update(host)?,
         Command::Validate { markdown } => return validation(markdown),
@@ -496,6 +558,76 @@ fn execute(host: &dyn Host, command: Command) -> Result<(String, bool)> {
         }
     };
     Ok((text, true))
+}
+
+/// Language of the topics: as asked, else as the terminal, else English.
+fn language(host: &dyn Host, code: Option<&str>) -> Result<Language> {
+    match code {
+        Some(c) => Language::new(c),
+        None => Ok(["LC_ALL", "LC_MESSAGES", "LANG"].iter().find_map(|v| host.variable(v)).and_then(|v| Language::new(&v).ok()).unwrap_or(Language::En)),
+    }
+}
+
+fn topics(words: &str, l: Language) -> Result<String> {
+    if let (false, Ok(t)) = (words.is_empty(), api::topic(words)) {
+        return Ok(describe_topic(&t, l));
+    }
+    let found = api::topics(words);
+    let list = found.as_array().map_or(&[][..], Vec::as_slice);
+    if list.is_empty() {
+        return err(format!("no topic has '{words}' in its name or quantities; 'topics' lists them all"));
+    }
+    let mut out = String::new();
+    let mut part = "";
+    let width = list.iter().filter_map(|t| t["id"].as_str()).map(str::len).max().unwrap_or(0);
+    for t in list {
+        if l.of(&t["chapter"]) != part {
+            part = l.of(&t["chapter"]);
+            let _ = writeln!(out, "{}{part}", if out.is_empty() { "" } else { "\n" });
+        }
+        let _ = writeln!(out, "  {:width$}  {}", t["id"].as_str().unwrap_or_default(), l.of(&t["title"]));
+    }
+    Ok(out)
+}
+
+fn describe_topic(t: &serde_json::Value, l: Language) -> String {
+    let list = |v: &serde_json::Value| v.as_array().cloned().unwrap_or_default();
+    let text = |v: &serde_json::Value| v.as_str().unwrap_or_default().to_string();
+    let mut out = format!("{}\n{}\n\n", text(&t["id"]), l.of(&t["title"]));
+    out += &table(list(&t["equations"]).iter().map(|e| vec![text(&e["text"]), l.of(&e["note"]).into()]).collect());
+    out.push('\n');
+    out += &table(
+        list(&t["quantities"])
+            .iter()
+            .map(|q| vec![text(&q["key"]), text(&q["unit"]), l.of(&q["name"]).into(), q["usual"].as_f64().map_or(String::new(), |x| format!("= {}", number(x)))])
+            .collect(),
+    );
+    for e in list(&t["examples"]) {
+        let given: String = e["given"].as_object().into_iter().flatten().map(|(k, v)| format!(" -g \"{k}={}\"", text(v))).collect();
+        let _ = writeln!(out, "\npqz problem {}{given} -f {}", text(&t["id"]), text(&e["find"]));
+    }
+    out
+}
+
+/// A solved problem in the format the file or the caller wants.
+fn written(
+    host: &dyn Host,
+    whole: &serde_json::Value,
+    solved: &serde_json::Value,
+    solution: bool,
+    output: Option<&str>,
+    json: bool,
+    l: Language,
+) -> Result<String> {
+    let Some(path) = output else {
+        return if json { pretty(whole) } else { Ok(render(solved, Form::Text, l, solution)) };
+    };
+    save(host, path, &match ending(path).as_str() {
+        "md" => render(solved, Form::Markdown, l, solution),
+        "tex" => render(solved, Form::Latex, l, solution),
+        "json" => pretty(whole)?,
+        _ => return err("the solution must end in .md, .tex or .json"),
+    })
 }
 
 fn read(host: &dyn Host, path: &str) -> Result<String> {

@@ -18,9 +18,10 @@ from . import _physiqz
 
 __version__: str = _physiqz.VERSION
 __all__ = [
-    "Result", "check", "constants", "convert", "cores", "fit", "lyapunov", "model", "models",
-    "optimize", "quantities", "questions", "run", "solve", "state_map", "sweep", "template",
-    "to_toml", "uncertainty", "validate",
+    "Result", "check", "constants", "convert", "cores", "curve", "fit", "lyapunov", "model",
+    "models", "optimize", "practice", "problem", "quantities", "questions", "run", "solve",
+    "state_map", "sweep", "template", "to_toml", "topic", "topics", "uncertainty",
+    "validate", "worked",
 ]
 
 #: A scenario file, scenario text (TOML or JSON), a mapping, or the name of a model.
@@ -201,6 +202,50 @@ def lyapunov(source: Source, **parameters: Any) -> dict[str, Any]:
 def questions(source: Source, **parameters: Any) -> dict[str, Any]:
     """Exercises with answers from a scenario with a ``question`` section."""
     return json.loads(_physiqz.questions(_scenario(source, parameters)))
+
+
+def topics(words: str = "") -> list[dict[str, Any]]:
+    """Topics of textbook problems, all or those with the words in their name or quantities."""
+    return json.loads(_physiqz.topics(words))
+
+
+def topic(name: str) -> dict[str, Any]:
+    """Equations, quantities and examples of a topic."""
+    return json.loads(_physiqz.topic(name))
+
+
+def _ask(topic: str, given: Mapping[str, Any], find: Union[str, list[str]], equations: Any) -> str:
+    return json.dumps({"topic": topic, "given": dict(given), "find": find, "equations": list(equations)})
+
+
+def problem(topic: str = "", given: Mapping[str, Any] = {}, find: Union[str, list[str]] = "",
+            equations: Any = ()) -> dict[str, Any]:
+    """Solve a textbook problem with every step and every solution.
+
+    >>> p = problem("projectile", {"v0": "20 m/s", "theta0": "30 deg"}, "range")
+    >>> p["solutions"][0]["answers"][0]["text"]
+    '35.324 m'
+
+    Without a topic, one that fits is looked for. ``equations`` adds your own.
+    """
+    return json.loads(_physiqz.problem(_ask(topic, given, find, equations)))
+
+
+def worked(topic: str = "", given: Mapping[str, Any] = {}, find: Union[str, list[str]] = "",
+           equations: Any = (), form: str = "text", language: str = "en") -> str:
+    """The solution written out as ``"text"``, ``"markdown"`` or ``"latex"``, in ``"en"`` or ``"tr"``."""
+    return _physiqz.worked(_ask(topic, given, find, equations), form, language)
+
+
+def curve(topic: str, given: Mapping[str, Any], find: str, over: str, start: float, stop: float,
+          points: int = 100, equations: Any = ()) -> dict[str, Any]:
+    """The answers while one given goes from ``start`` to ``stop``, in its usual unit."""
+    return json.loads(_physiqz.curve(_ask(topic, given, find, equations), over, start, stop, points))
+
+
+def practice(topic: str, seed: int = 1) -> dict[str, Any]:
+    """An exercise with its solution; the same seed gives the same numbers."""
+    return json.loads(_physiqz.practice(topic, seed))
 
 
 def to_toml(source: Source, **parameters: Any) -> str:

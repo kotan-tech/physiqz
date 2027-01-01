@@ -1,0 +1,259 @@
+@ drop | 2 | Dropped or thrown downwards | Bırakılan ya da aşağı atılan cisim
+h = v0*t + 1/2*g*t^2 | h is the depth of the fall, down is positive | h düşülen yükseklik, aşağı yön artı
+v = v0 + g*t
+v^2 = v0^2 + 2*g*h | without the time | zamansız denklem
+> v0=0 m/s, h=45 m -> t=3.02943 s
+> v0=5 m/s, t=2 s -> h=29.6133 m
+@ relative | 4 | Relative velocity on a line | Aynı doğruda bağıl hız
+v = v1 - v2 | body 1 seen from body 2 | 2. cisimden görülen 1. cisim
+d = abs(v)*t
+> v1=90 km/h, v2=-70 km/h, d=800 m -> t=18 s
+@ accelerating_car | 6 | Pendulum hanging in an accelerating car | İvmelenen araçta asılı sarkaç
+tan(theta) = a/g
+Ft*cos(theta) = m*g
+> a=3 m/s^2 -> theta=17.0097 deg
+@ swing | 8 | Swinging from rest | Durgunken bırakılan salıncak
+h = L*(1 - cos(theta))
+speed^2 = 2*g*h | at the lowest point | en alt noktada
+Ft - m*g = m*speed^2/L | tension at the lowest point | en alttaki ip gerilmesi
+> L=2 m, theta=60 deg, m=30 kg -> Ft=588.399 N
+@ incline_work | 8 | Sliding down a rough slope: energy | Pürüzlü eğik düzlemde enerji
+m*g*d*sin(theta) = 1/2*m*v^2 - 1/2*m*v0^2 + W_f
+W_f = mu_k*m*g*cos(theta)*d
+h = d*sin(theta)
++ v, v0
+> v0=0 m/s, d=1 m, theta=30 deg, mu_k=0.2, m=3 kg -> v=2.5317 m/s
+@ explosion | 9 | Body that breaks in two | İkiye ayrılan cisim
+(m1 + m2)*v0 = m1*v1f + m2*v2f | momentum stays | momentum korunur
+E = 1/2*m1*v1f^2 + 1/2*m2*v2f^2 - 1/2*(m1 + m2)*v0^2 | energy released | açığa çıkan enerji
+> m1=2 kg, m2=3 kg, v0=0 m/s, v1f=6 m/s -> E=60 J
+@ percussion | 11 | Ball that sticks to a hanging rod | Asılı çubuğa saplanan top
+m1*v0*d = I*w | angular momentum about the pivot | askıya göre açısal momentum
+I = 1/3*M*L^2 + m1*d^2
+K_rot = 1/2*I*w^2
+> m1=0.1 kg, v0=20 m/s, d=0.8 m, M=3 kg, L=1 m -> w=1.50376 rad/s
+@ gravity_two | 13 | Gravity of two bodies at a point between them | İki cismin arasındaki kütleçekim alanı
+g_r = G*m1/r1^2 - G*m2/r2^2 | towards body 1 | 1. cisme doğru
+d = r1 + r2
+> m1=5.972e24 kg, m2=7.348e22 kg, d=3.844e8 m, g_r=0 m/s^2 -> r1=3.46018e+08 m
+@ manometer | 14 | U-tube manometer and barometer | U borulu manometre ve barometre
+pr = p_atm + rho_f*g*dh
+p_atm = rho_f*g*H | height of a barometer column | barometre sütununun yüksekliği
+> rho_f=13595.1 kg/m^3 -> H=0.76 m
+@ venturi | 14 | Venturi tube | Venturi borusu
+A1*v1 = A2*v2
+pr1 - pr2 = 1/2*rho*(v2^2 - v1^2)
+flow = A1*v1
+> A1=20 cm^2, A2=10 cm^2, rho=1000 kg/m^3, pr1=3e5 Pa, pr2=2.94e5 Pa -> v1=2 m/s
+@ dam | 14 | Water against a wall | Baraj duvarına su kuvveti
+F = 1/2*rho_f*g*width*depth^2 | pressure grows with depth | basınç derinlikle artar
+> rho_f=1000 kg/m^3, width=10 m, depth=4 m -> F=784532 N
+@ sound_pressure | 17 | Pressure and movement in a sound wave | Seste basınç ve yer değiştirme genliği
+dp_m = rho*v_w*om*A
+om = 2*pi*f
+Int = dp_m^2/(2*rho*v_w)
+> rho=1.2 kg/m^3, v_w=343 m/s, f=1000 Hz, dp_m=0.02 Pa -> A=7.73348e-09 m
+@ overflow | 19 | Liquid that flows over when heated | Isıtılınca taşan sıvı
+dV = (bt - 3*al)*V0*dT | the vessel grows too | kap da genleşir
+> bt=9.6e-4 1/K, al=9e-6 1/K, V0=1 L, dT=50 K -> dV=4.665e-05 m^3
+@ isobaric | 20 | Gas heated at constant pressure | Sabit basınçta ısınan gaz
+W_by = pr*(V2 - V1)
+Q = dU + W_by
+V1/T1 = V2/T2
+> pr=1e5 Pa, V1=2 L, V2=5 L, Q=1000 J -> dU=700 J
+@ maxwell | 21 | Mean and most probable speed in a gas | Gazda ortalama ve en olası hız
+v_av = sqrt(8*k_B*T/(pi*m0))
+v_mp = sqrt(2*k_B*T/m0)
+m0 = M_mol/N_A
+> M_mol=28.02 g/mol, T=300 K -> v_av=476.117 m/s
+@ free_expansion | 22 | Free expansion and mixing | Serbest genleşme ve karışma
+dS = n_mol*R*ln(V2/V1) | no heat, no work, yet the entropy grows | ısı ve iş yok, yine de entropi artar
+> n_mol=1 mol, V1=1 L, V2=2 L -> dS=5.76315 J/K
+@ heat_flow_entropy | 22 | Entropy when heat flows from hot to cold | Sıcaktan soğuğa ısı geçişinde entropi
+dS = Q/T_c - Q/T_h
+> Q=8000 J, T_h=500 K, T_c=300 K -> dS=10.6667 J/K
+@ dipole | 23 | Electric dipole | Elektrik dipol
+p_e = q*d
+torque = p_e*Ef*sin(theta1)
+U_e = -p_e*Ef*cos(theta1)
+Ef1 = 2*k_e*p_e/r^3 | its own field on the axis, far away | eksende, uzakta kendi alanı
+> q=1 nC, d=2 mm, Ef=5e5 N/C, theta1=30 deg -> torque=5e-7 N m
+@ ring_charge | 23 | Field and potential of a charged ring | Yüklü halkanın alanı ve potansiyeli
+Ef = k_e*q*x/(x^2 + r^2)^(3/2) | on the axis | eksen üzerinde
+Ve = k_e*q/sqrt(x^2 + r^2)
+> q=75 uC, r=10 cm, x=30 cm -> Ef=6.39476e+06 N/C
+@ charged_pendulum | 23 | Charged ball hanging in a field | Elektrik alanda asılı yüklü top
+tan(theta) = q*Ef/(m*g)
+Ft*cos(theta) = m*g
+> q=2 uC, Ef=1e4 N/C, m=2 g -> theta=45.5593 deg
+@ shell | 24 | Charged sphere seen from outside | Yüklü iletken kürenin dışı
+Ef = k_e*q/r^2 | as if the charge were at the centre | yük merkezdeymiş gibi
+Ve = k_e*q/r
+sig_q = q/(4*pi*Rs^2)
+Ef1 = sig_q/eps0 | right at the surface | tam yüzeyde
+> q=10 nC, Rs=5 cm -> Ef1=35950.2 N/C
+@ spheres_joined | 25 | Two charged spheres joined by a wire | Telle birleştirilen yüklü küreler
+q = q1 + q2
+k_e*q1/r1 = k_e*q2/r2 | same potential | eşit potansiyel
+Ve = k_e*q1/r1
+> q=1.2 uC, r1=6 cm, r2=2 cm -> q1=0.9 uC
+@ millikan | 25 | Oil drop held by a field | Elektrik alanda asılı yağ damlası
+q*Ef = m*g
+Ef = dV_e/d
+> m=3.2e-15 kg, dV_e=1000 V, d=1 cm -> q=3.13813e-19 C
+@ dielectric | 26 | Dielectric put into a charged capacitor | Yüklü kondansatöre konan dielektrik
+C2 = kap*C1
+C1*Vd1 = C2*Vd2 | disconnected: the charge stays | üreteç ayrılmış: yük korunur
+> C1=2 uF, Vd1=100 V, kap=5 -> Vd2=20 V
+@ ammeter | 28 | Galvanometer as ammeter and voltmeter | Galvanometreden ampermetre ve voltmetre
+I_g*R_g = (Ie - I_g)*R1 | ammeter: R1 beside it | ampermetre: R1 paralel
+dV_e = I_g*(R_g + R2) | voltmeter: R2 in series | voltmetre: R2 seri
+> R_g=60 ohm, I_g=1 mA, Ie=1 A -> R1=0.0600601 ohm
+> R_g=60 ohm, I_g=1 mA, dV_e=10 V -> R2=9940 ohm
+@ wheatstone | 28 | Wheatstone bridge in balance | Dengedeki Wheatstone köprüsü
+Rx/R3 = R2/R1
+> R1=100 ohm, R2=250 ohm, R3=40 ohm -> Rx=100 ohm
+@ batteries | 28 | Two batteries in one loop | Tek gözde iki üreteç
+emf1 - emf2 = Ie*(R1 + R2)
+Vd1 = Ie*R1
+Vd2 = Ie*R2
+> emf1=12 V, emf2=6 V, R1=8 ohm, R2=10 ohm -> Ie=0.333333 A
+@ max_power | 28 | Greatest power from a battery | Üreteçten alınan en büyük güç
+P_out = emf^2*Re_/(Re_ + r_in)^2
+P = emf^2/(4*r_in) | greatest, when R = r | en büyüğü, R = r iken
+> emf=12 V, r_in=2 ohm -> P=18 W
+@ wire_float | 29 | Wire that floats in a magnetic field | Manyetik alanda havada duran tel
+B*Ie*L = m*g | force upwards | yukarı doğru kuvvet
+mu_l = m/L
+> mu_l=40 g/m, B=0.5 T -> Ie=0.784532 A
+@ arc | 30 | Field at the centre of an arc | Yay parçasının merkezindeki alan
+B = mu0*Ie*ang/(4*pi*r)
+L = r*ang
+> Ie=5 A, r=10 cm, ang=3.14159265 rad -> B=1.5708e-05 T
+@ inside_wire | 30 | Field inside a thick wire | Kalın telin içindeki alan
+B = mu0*Ie*r/(2*pi*Rc^2) | r inside the wire of radius R | r, yarıçapı R olan telin içinde
+> Ie=10 A, r=1 mm, Rc=2 mm -> B=0.0005 T
+@ rotating_rod | 31 | Rod turning in a magnetic field | Manyetik alanda dönen çubuk
+emf_i = 1/2*B*w*L^2
+> B=0.4 T, w=10 rad/s, L=0.5 m -> emf_i=0.5 V
+@ falling_rod | 31 | Rod falling in a magnetic field: terminal speed | Manyetik alanda düşen çubuğun limit hızı
+m*g = B*Ie*L
+emf_i = B*L*speed
+Ie = emf_i/Re_
+> m=0.1 kg, B=0.5 T, L=1 m, Re_=2 ohm -> speed=7.84532 m/s
+@ rl_decay | 32 | Current dying away in a coil | Bobinde azalan akım
+tau = Lm/Re_
+Ie = I0*exp(-t/tau)
+> Lm=0.5 H, Re_=10 ohm, I0=2 A, t=0.1 s -> Ie=0.270671 A
+@ power_factor | 33 | Power factor | Güç çarpanı
+cosphi = Re_/Z
+P = V_rms*I_rms*cosphi
+V_rms = I_rms*Z
+> V_rms=230 V, Re_=40 ohm, Z=50 ohm -> P=846.4 W
+@ displacement | 34 | Displacement current | Yer değiştirme akımı
+I_d = eps0*area*dEf/t
+> area=10 cm^2, dEf=1e6 V/m, t=1 us -> I_d=0.00885419 A
+@ sail | 34 | Light pushing a sail | Işıkla itilen yelken
+F = (1 + refl)*Int*area/c | refl = 1 for a mirror | aynada ρ = 1
+F = m*a
+> Int=1361 W/m^2, area=1e4 m^2, refl=1, m=100 kg -> a=0.000907961 m/s^2
+@ fiber | 35 | Optical fibre | Fiber optik
+NA_ = sqrt(n1^2 - n2^2) | n1 core, n2 cladding | n1 çekirdek, n2 kılıf
+sin(th1) = NA_ | widest entrance angle from air | havadan en geniş giriş açısı
+> n1=1.48, n2=1.46 -> th1=14.0334 deg
+@ sphere_surface | 36 | Refraction at a curved surface | Küresel yüzeyde kırılma
+n1/po + n2/qi = (n2 - n1)/Rc
+mag = -n1*qi/(n2*po)
+> n1=1, n2=1.5, po=20 cm, Rc=5 cm -> qi=0.3 m
+@ camera | 36 | Camera | Fotoğraf makinesi
+f_num = fo/D
+1/fo = 1/po + 1/qi
+> fo=50 mm, f_num=2 -> D=25 mm
+@ glasses | 36 | Glasses for near and far sight | Gözlük: miyop ve hipermetrop
+Pw = -1/far | for short sight | miyopta
+P_r = 1/near - 1/d | for long sight: near point d moved to N | hipermetropta: yakın nokta d'den N'ye
+> far=0.5 m -> Pw=-2 1/m
+> d=1 m -> P_r=3 1/m
+@ slit_intensity | 37 | Brightness in a double-slit pattern | Çift yarıkta aydınlanma
+Int = Int1*cos(pi*d_s*sin(theta)/lam)^2 | Int1 in the middle | Int1 ortadaki şiddet
+> Int1=1 W/m^2, d_s=0.1 mm, theta=0.1 deg, lam=500 nm -> Int=0.208487 W/m^2
+@ grating_power | 38 | Resolving power of a grating | Kırınım ağının ayırma gücü
+Rpow = lam/dlam
+Rpow = Nt*order
+> lam=589 nm, dlam=0.59 nm, order=2 -> Nt=499.153
+@ interval | 39 | Space-time interval | Uzay-zaman aralığı
+s_int^2 = (c*t)^2 - dx_r^2
+t_p = s_int/c | on a clock that is at both events | iki olayda da bulunan saatte
+> t=5 us, dx_r=1200 m -> t_p=2.9963e-06 s
+@ fast_particle | 39 | Speed from the kinetic energy | Kinetik enerjiden hız
+gr = 1 + K_r/E0
+speed = c*sqrt(1 - 1/gr^2)
+E0 = m*c^2
+> m=9.1093837139e-31 kg, K_r=1 MeV -> speed=2.82128e+08 m/s
+@ pair | 39 | Making a pair of particles | Çift oluşumu
+E_ph = 2*m*c^2 | least energy of the photon | fotonun en küçük enerjisi
+E_ph = h_P*c/lam
+> m=9.1093837139e-31 kg -> E_ph=1.022e+06 eV
+@ planck_mode | 40 | Quanta in a warm oscillator (Planck) | Sıcak salınıcıdaki kuantumlar (Planck)
+occ = 1/(exp(h_P*f/(k_B*T)) - 1)
+E = occ*h_P*f
+> f=1e13 Hz, T=300 K -> occ=0.25305
+@ orbital | 42 | Angular momentum in an atom | Atomda açısal momentum
+Lq = hbar*sqrt(lq*(lq + 1))
+Lq*cos(th_s) = mq*hbar | tilt against the field | alanla yaptığı açı
+> lq=3 -> Lq=3.65314e-34 J s
+> lq=3, mq=3 -> th_s=30 deg
+@ zeeman | 42 | Zeeman splitting | Zeeman yarılması
+E_k = mu_B*B
+dlam = lam^2*E_k/(h_P*c)
+> lam=500 nm, B=1 T -> dlam=1.16716e-11 m
+@ band_gap | 43 | Light and the band gap | Bant aralığı ve ışık
+E_g = h_P*c/lam
+> E_g=1.12 eV -> lam=1.107e-06 m
+@ ionic | 43 | Ionic crystal | İyonik kristal
+U_0 = madel*k_e*e^2/r*(1 - 1/n_r)
+> madel=1.7476, r=0.281 nm, n_r=8 -> U_0=7.83602 eV
+@ activity_mass | 44 | Activity of a sample | Numunenin aktifliği
+N_p = m/M_mol*N_A
+lam_d = ln(2)/T_half
+Act = lam_d*N_p
+> m=1 g, M_mol=226.025 g/mol, T_half=1600 yr -> Act=3.6576e+10 Bq
+@ dating | 44 | Age from a share of nuclei | Kalan kesirden yaş bulma
+share = exp(-lam_d*t)
+lam_d = ln(2)/T_half
+> share=0.25, T_half=5730 yr -> t=11460 yr
+@ absorption | 45 | Rays weakened by a wall | Engelde zayıflayan ışınlar
+Int2 = Int1*exp(-mu_x*thick)
+half_t = ln(2)/mu_x
+> Int1=100 W/m^2, mu_x=59 1/m, thick=2 cm -> Int2=30.7279 W/m^2
+@ alpha_recoil | 44 | Energy of an alpha particle | Alfa parçacığının enerjisi
+Qn = (Ma1 - Ma3 - Ma4)*c^2 | parent, daughter, alpha | ana, ürün, alfa
+K_r = Qn*Ma3/(Ma3 + Ma4) | the light one takes most | çoğunu hafif olan alır
+> Ma1=226.02541 u, Ma3=222.017578 u, Ma4=4.002603 u -> K_r=4.78453 MeV
+@ brownian | F | Brownian motion (Einstein) | Brown hareketi (Einstein)
+Dif = k_B*T/(6*pi*eta*r)
+D_rms = sqrt(2*Dif*t) | along one direction | tek doğrultuda
+> T=293.15 K, eta=1e-3 Pa s, r=0.5 um, t=60 s -> D_rms=7.17863e-06 m
+@ noise | F | Thermal noise of a resistor | Direncin ısıl gürültüsü
+V_rms = sqrt(4*k_B*T*Re_*df)
+> T=300 K, Re_=1 Mohm, df=10 kHz -> V_rms=1.28716e-05 V
+@ tides | F | Tidal stretch | Gelgit çekimi
+a = 2*G*M*r/d^3 | difference of the pull across r | r boyunca çekim farkı
+> M=7.348e22 kg, r=6.371e6 m, d=3.844e8 m -> a=1.10018e-06 m/s^2
+@ red_shift | F | Gravity changes the pace of clocks | Yerçekiminin saatlere etkisi
+frac = g*h/c^2 | share by which the upper clock is fast | üstteki saatin ileri gitme oranı
+> h=22.5 m -> frac=2.45506e-15
+@ light_bending | F | Light bent by a star | Yıldızın büktüğü ışık
+ang = 4*G*M/(c^2*r)
+> M=1.989e30 kg, r=6.957e8 m -> ang=8.49253e-06 rad
+@ slits_many | F | Many slits side by side | Yan yana çok yarık
+Int = Int1*(sin(Nt*ph/2)/sin(ph/2))^2 | Int1 from one slit | Int1 tek yarıktan
+ph = 2*pi*d_s*sin(theta)/lam
+> Nt=3, Int1=1 W/m^2, ph=0.5 rad -> Int=7.59093 W/m^2
+@ ammonia | F | Two states that exchange | İki hal arasında gidip gelme
+frac = sin(E_k*t/(2*hbar))^2 | chance to be in the other state | öteki halde bulunma olasılığı
+E_k = h_P*f
+> f=23.87 GHz, t=10 ps -> frac=0.46453
+@ superconductor | F | Flux quantum in a superconductor | Üstüniletkende akı kuantumu
+flux = nq*h_P/(2*e)
+> nq=1 -> flux=2.06783e-15 Wb

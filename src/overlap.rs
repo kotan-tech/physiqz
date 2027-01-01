@@ -126,7 +126,74 @@ const OVERLAPS: &[Overlap] = &[
 ];
 
 pub fn validate() -> Result<Vec<Check>> {
-    OVERLAPS.iter().map(check).collect()
+    #[allow(unused_mut)]
+    let mut checks: Vec<Check> = OVERLAPS.iter().map(check).collect::<Result<_>>()?;
+    #[cfg(feature = "problems")]
+    checks.extend(FORMULAS.iter().map(formula).collect::<Result<Vec<_>>>()?);
+    Ok(checks)
+}
+
+/// A textbook formula and a simulation that must lead to the same number.
+#[cfg(feature = "problems")]
+struct Formula {
+    name: &'static str,
+    /// The textbook problem as TOML.
+    problem: &'static str,
+    /// The scenario, and the column whose last value is compared.
+    scenario: &'static str,
+    column: &'static str,
+}
+
+#[cfg(feature = "problems")]
+const FORMULAS: &[Formula] = &[
+    Formula {
+        name: "weights over a pulley",
+        problem: "topic = 'atwood+acceleration'\nfind = 'v'\ngiven = { m1 = '3 kg', m2 = '2 kg', v0 = '0 m/s', t = '0.5 s' }",
+        scenario: "format = 1\nmodel = 'assembly.planar'\n[setup]
+            body = [
+              { id = 'a', mass = '3 kg', position = ['0 m', '0 m'] }, { id = 'b', mass = '2 kg', position = ['1 m', '0 m'] },
+            ]
+            rope = [{ id = 'r', from = 'a', to = 'b', over = [['0 m', '5 m'], ['1 m', '5 m']] }]
+            [solver]\nduration = '0.5 s'",
+        column: "b.vy",
+    },
+    Formula {
+        name: "block sliding down a slope",
+        problem: "topic = 'incline+acceleration'\nfind = 'v'\ngiven = { theta = '30 deg', mu_k = 0.2, v0 = '0 m/s', t = '1 s' }",
+        scenario: "format = 1\nmodel = 'incline'\n[parameters]\nangle = '30 deg'\nspeed = '0 m/s'\nkinetic_friction = 0.2\nstatic_friction = 0.3\n[solver]\nduration = '1 s'",
+        column: "v",
+    },
+    Formula {
+        name: "spring and mass",
+        problem: "topic = 'shm+shm_time'\nfind = 'x'\ngiven = { m = '1 kg', k = '10 N/m', A = '0.1 m', ph = '0 rad', t = '2 s' }",
+        scenario: "format = 1\nmodel = 'oscillator'\n[solver]\nduration = '2 s'",
+        column: "x",
+    },
+    Formula {
+        name: "ball thrown from a height",
+        problem: "topic = 'projectile_height'\nfind = 'vy'\ngiven = { v0 = '20 m/s', theta0 = '45 deg', t = '2 s' }",
+        scenario: "format = 1\nmodel = 'projectile'\n[parameters]\nspeed = '20 m/s'\nangle = '45 deg'\nheight = '30 m'\n[solver]\nduration = '2 s'",
+        column: "vy",
+    },
+];
+
+#[cfg(feature = "problems")]
+fn formula(f: &Formula) -> Result<Check> {
+    let s = Scenario::parse(f.scenario)?;
+    let p = crate::problem(&s)?;
+    let run = p.run(&p.values(), &s.settings()?)?;
+    let y = At(&run, run.columns[0].values.len() - 1).get(f.column).abs();
+    let solved = crate::problems::solve(f.problem)?;
+    let x = solved["solutions"][0]["answers"][0]["si"].as_f64().unwrap_or(f64::NAN).abs();
+    let error = (x - y).abs() / y.max(1e-300);
+    Ok(Check {
+        model: crate::problems::CORE.id.into(),
+        case: f.name.into(),
+        against: run.model.into(),
+        error,
+        tolerance: 1e-6,
+        passed: error <= 1e-6,
+    })
 }
 
 fn check(o: &Overlap) -> Result<Check> {

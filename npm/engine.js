@@ -129,6 +129,30 @@ export class Engine {
     return this.#json("questions", this.#with("", undefined, source, parameters));
   }
 
+  topics(words = "") {
+    return this.#json("topics", words);
+  }
+
+  topic(name) {
+    return this.#json("topic", name);
+  }
+
+  problem({ topic = "", given = {}, find, equations = [] }) {
+    return this.#json("problem", JSON.stringify({ topic, given, find, equations }));
+  }
+
+  worked({ topic = "", given = {}, find, equations = [], form = "text", language = "en" }) {
+    return this.#call("worked", JSON.stringify({ topic, given, find, equations }), form, language);
+  }
+
+  curve({ topic = "", given = {}, find, equations = [], over, from, to, points = 100 }) {
+    return this.#json("curve", JSON.stringify({ topic, given, find, equations }), over, String(from), String(to), String(points));
+  }
+
+  practice(topic, seed = 1) {
+    return this.#json("practice", topic, String(seed));
+  }
+
   toToml(source, parameters) {
     return this.#call("toml", this.#with("", undefined, source, parameters));
   }

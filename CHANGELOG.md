@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.0.5
+
+- `pqz problem`: textbook problems solved step by step. Write what is given and what is asked; the
+  solver finds the equations, turns them round, takes several together where it must and shows each
+  step, as text, Markdown or LaTeX. More than 300 topics: mechanics, waves, heat, electricity and
+  magnetism, light and modern physics, in English and Turkish. See `docs/problems.md`.
+- `pqz topics` lists and searches them, `pqz practice` makes exercises with new numbers.
+- Your own equations can be added; units are checked and inferred.
+- Python: `problem`, `worked`, `curve`, `practice`, `topics`, `topic`; the same in JavaScript.
+- `pqz validate` also holds textbook formulas against the simulations.
+
 ## 0.0.4
 
 - `pqz solve`: find the values that give a wanted result, all of them, or learn why there are none.

@@ -1,5 +1,5 @@
 name: Release
-run-name: "${{ github.ref_name }}: find unknowns, state maps, fitting"
+run-name: "${{ github.ref_name }}: textbook problems step by step"
 
 on:
   push:

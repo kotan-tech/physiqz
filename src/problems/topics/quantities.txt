@@ -1,0 +1,571 @@
+# key; symbol; unit; English; Turkish; flags
+# + positive, 0 not negative, q angle from 0 to 90 deg, h angle from 0 to 180 deg, n whole number,
+# K absolute temperature, =value a constant that is used unless it is given
+pi; \pi; 1; circle constant; pi sayısı; +
+g; g; m/s^2; free-fall acceleration; yerçekimi ivmesi; 0 =9.80665
+G; G; N m^2/kg^2; gravitational constant; kütleçekim sabiti; + =6.6743e-11
+c; c; m/s; speed of light; ışık hızı; + =299792458
+k_e; k_e; N m^2/C^2; Coulomb constant; Coulomb sabiti; + =8.9875517862e9
+eps0; \varepsilon_0; F/m; permittivity of vacuum; boşluğun elektrik geçirgenliği; + =8.8541878188e-12
+mu0; \mu_0; T m/A; permeability of vacuum; boşluğun manyetik geçirgenliği; + =1.25663706127e-6
+e; e; C; elementary charge; temel yük; + =1.602176634e-19
+h_P; h; J s; Planck constant; Planck sabiti; + =6.62607015e-34
+hbar; \hbar; J s; reduced Planck constant; indirgenmiş Planck sabiti; + =1.054571817e-34
+k_B; k_B; J/K; Boltzmann constant; Boltzmann sabiti; + =1.380649e-23
+R; R; J/(mol K); gas constant; gaz sabiti; + =8.314462618
+N_A; N_A; 1/mol; Avogadro constant; Avogadro sayısı; + =6.02214076e23
+sigma_SB; \sigma; W/(m^2 K^4); Stefan-Boltzmann constant; Stefan-Boltzmann sabiti; + =5.670374419e-8
+m_e; m_e; kg; electron mass; elektronun kütlesi; + =9.1093837139e-31
+m_p; m_p; u; proton mass; protonun kütlesi; + =1.007276466578
+m_n; m_n; u; neutron mass; nötronun kütlesi; + =1.00866491606
+m_H; m_H; u; mass of the hydrogen atom; hidrojen atomunun kütlesi; + =1.00782503190
+amu; \mathrm{u}; kg; atomic mass unit; atomik kütle birimi; + =1.66053906892e-27
+b_W; b; m K; Wien constant; Wien sabiti; + =2.897771955e-3
+R_H; R_H; 1/m; Rydberg constant; Rydberg sabiti; + =10973731.568
+a_0; a_0; nm; Bohr radius; Bohr yarıçapı; + =0.0529177210544
+lambda_C; \lambda_C; pm; Compton wavelength of the electron; elektronun Compton dalga boyu; + =2.42631023538
+mu_B; \mu_B; J/T; Bohr magneton; Bohr magnetonu; + =9.2740100657e-24
+v_s; v_s; m/s; speed of sound; ses hızı; + =343
+I_ref; I_0; W/m^2; threshold of hearing; işitme eşiği; + =1e-12
+p_atm; p_0; kPa; pressure at the surface; yüzeydeki basınç; 0 =101.325
+n_air; n_1; 1; refractive index of the first medium; ilk ortamın kırılma indisi; + =1
+
+# motion
+t; t; s; time; süre; 0
+t1; t_1; s; time of the first part; birinci bölümün süresi; 0
+t2; t_2; s; time of the second part; ikinci bölümün süresi; 0
+x; x; m; displacement; yer değiştirme;
+x0; x_0; m; starting position; başlangıç konumu;
+x1; x_1; m; distance of the first part; birinci bölümün yolu;
+x2; x_2; m; distance of the second part; ikinci bölümün yolu;
+v; v; m/s; velocity; hız;
+v0; v_0; m/s; starting velocity; ilk hız;
+v_mean; \bar v; m/s; average velocity; ortalama hız;
+v1; v_1; m/s; velocity 1; birinci hız;
+v2; v_2; m/s; velocity 2; ikinci hız;
+a; a; m/s^2; acceleration; ivme;
+a1; a_1; m/s^2; acceleration 1; birinci ivme;
+a2; a_2; m/s^2; acceleration 2; ikinci ivme;
+d; d; m; distance; uzaklık; 0
+d0; d_0; m; distance at the start; başlangıçtaki uzaklık; 0
+t_r; t_r; s; reaction time; tepki süresi; 0
+d_stop; d_\mathrm{s}; m; stopping distance; durma mesafesi; 0
+h; h; m; height; yükseklik;
+h_max; h_\mathrm{max}; m; greatest height; en büyük yükseklik; 0
+t_up; t_\uparrow; s; time to the top; tepeye çıkış süresi; 0
+H; H; m; starting height; başlangıç yüksekliği; 0
+range; R; m; range; menzil;
+theta; \theta; deg; angle; açı; q
+theta0; \theta_0; deg; launch angle; atış açısı; q
+theta1; \theta_1; deg; angle 1; birinci açı; h
+theta2; \theta_2; deg; angle 2; ikinci açı; h
+phi; \varphi; deg; direction; yön açısı;
+vx; v_x; m/s; horizontal velocity; yatay hız;
+vy; v_y; m/s; vertical velocity; düşey hız;
+v0x; v_{0x}; m/s; starting horizontal velocity; yatay ilk hız;
+v0y; v_{0y}; m/s; starting vertical velocity; düşey ilk hız;
+speed; v; m/s; speed; sürat; 0
+a_c; a_c; m/s^2; centripetal acceleration; merkezcil ivme; 0
+a_t; a_t; m/s^2; tangential acceleration; teğetsel ivme;
+a_tot; a; m/s^2; total acceleration; toplam ivme; 0
+r; r; m; radius; yarıçap; +
+Tp; T; s; period; periyot; +
+f; f; Hz; frequency; frekans; +
+v_boat; v_b; m/s; speed of the boat in the water; kayığın suya göre hızı; 0
+v_river; v_r; m/s; speed of the river; akıntının hızı; 0
+v_ground; v; m/s; speed seen from the shore; kıyıya göre hız; 0
+drift; x; m; drift downstream; akıntı yönünde sürüklenme;
+width; w; m; width; genişlik; +
+
+# vectors
+Ax; A_x; 1; x component of A; A'nın x bileşeni;
+Ay; A_y; 1; y component of A; A'nın y bileşeni;
+Az; A_z; 1; z component of A; A'nın z bileşeni;
+Bx; B_x; 1; x component of B; B'nin x bileşeni;
+By; B_y; 1; y component of B; B'nin y bileşeni;
+Bz; B_z; 1; z component of B; B'nin z bileşeni;
+Cx; C_x; 1; x component of C; C'nin x bileşeni;
+Cy; C_y; 1; y component of C; C'nin y bileşeni;
+Cz; C_z; 1; z component of C; C'nin z bileşeni;
+Av; A; 1; magnitude of A; A'nın büyüklüğü; 0
+Bv; B; 1; magnitude of B; B'nin büyüklüğü; 0
+Cm; C; 1; magnitude of C; C'nin büyüklüğü; 0
+alpha_A; \alpha; deg; direction of A; A'nın yönü;
+alpha_B; \beta; deg; direction of B; B'nin yönü;
+alpha_C; \gamma; deg; direction of C; C'nin yönü;
+theta_AB; \theta; deg; angle between A and B; A ile B arasındaki açı; h
+dot; A\cdot B; 1; scalar product; skaler çarpım;
+
+# forces
+m; m; kg; mass; kütle; +
+m1; m_1; kg; mass 1; birinci kütle; +
+m2; m_2; kg; mass 2; ikinci kütle; +
+m3; m_3; kg; mass 3; üçüncü kütle; +
+M; M; kg; large mass; büyük kütle; +
+F; F; N; force; kuvvet;
+F1; F_1; N; force 1; birinci kuvvet;
+F2; F_2; N; force 2; ikinci kuvvet;
+F_net; \Sigma F; N; net force; net kuvvet;
+w_g; F_g; N; weight; ağırlık; 0
+N; N; N; normal force; normal kuvvet; 0
+Ff; f; N; friction force; sürtünme kuvveti;
+Fs_max; f_{s,\mathrm{max}}; N; greatest static friction; en büyük statik sürtünme; 0
+mu_k; \mu_k; 1; coefficient of kinetic friction; kinetik sürtünme katsayısı; 0
+mu_s; \mu_s; 1; coefficient of static friction; statik sürtünme katsayısı; 0
+Ft; T; N; tension; ip gerilmesi; 0
+Ft1; T_1; N; tension 1; birinci ip gerilmesi; 0
+Ft2; T_2; N; tension 2; ikinci ip gerilmesi; 0
+P12; P; N; force between the blocks; bloklar arasındaki kuvvet;
+v_max; v_\mathrm{max}; m/s; greatest speed; en büyük hız; 0
+v_min; v_\mathrm{min}; m/s; smallest speed; en küçük hız; 0
+v_T; v_T; m/s; terminal speed; limit hız; +
+b; b; kg/s; drag constant; direnç sabiti; +
+C_D; C; 1; drag coefficient; direnç katsayısı; +
+area; A; m^2; area; alan; +
+L; L; m; length; uzunluk; +
+tau_d; \tau; s; time constant; zaman sabiti; +
+
+# energy
+W; W; J; work; iş;
+W_f; W_f; J; energy lost to friction; sürtünmeyle kaybolan enerji; 0
+K; K; J; kinetic energy; kinetik enerji; 0
+K1; K_1; J; kinetic energy at the start; baştaki kinetik enerji; 0
+K2; K_2; J; kinetic energy at the end; sondaki kinetik enerji; 0
+U_g; U_g; J; gravitational potential energy; yerçekimi potansiyel enerjisi;
+U_s; U_s; J; energy of the spring; yayın enerjisi; 0
+E; E; J; energy; enerji;
+k; k; N/m; spring constant; yay sabiti; 0
+dx; x; m; stretch or compression; uzama ya da sıkışma;
+dx1; x_1; m; stretch at the start; baştaki uzama;
+dx2; x_2; m; stretch at the end; sondaki uzama;
+F_s; F_s; N; force of the spring; yay kuvveti;
+P; P; W; power; güç;
+h1; h_1; m; height at the start; baştaki yükseklik;
+h2; h_2; m; height at the end; sondaki yükseklik;
+eff; e; %; efficiency; verim; 0
+E_in; E_\mathrm{in}; J; energy put in; verilen enerji; 0
+
+# momentum
+p; p; kg m/s; momentum; momentum;
+J_i; I; N s; impulse; itme;
+dt; \Delta t; s; duration of contact; temas süresi; +
+F_mean; \bar F; N; average force; ortalama kuvvet;
+v1i; v_{1i}; m/s; velocity of body 1 before; 1. cismin önceki hızı;
+v2i; v_{2i}; m/s; velocity of body 2 before; 2. cismin önceki hızı;
+v1f; v_{1f}; m/s; velocity of body 1 after; 1. cismin sonraki hızı;
+v2f; v_{2f}; m/s; velocity of body 2 after; 2. cismin sonraki hızı;
+v_f; v_f; m/s; common velocity after; ortak son hız;
+K_lost; \Delta K; J; kinetic energy lost; kaybolan kinetik enerji;
+e_r; e; 1; coefficient of restitution; geri tepme katsayısı; 0
+x_cm; x_\mathrm{CM}; m; centre of mass; kütle merkezi;
+xa; x_1; m; position of mass 1; 1. kütlenin konumu;
+xb; x_2; m; position of mass 2; 2. kütlenin konumu;
+xc; x_3; m; position of mass 3; 3. kütlenin konumu;
+v_e; v_e; m/s; exhaust speed; gaz çıkış hızı; +
+M_i; M_i; kg; mass at the start; baştaki kütle; +
+M_f; M_f; kg; mass at the end; sondaki kütle; +
+burn; \dot M; kg/s; burn rate; yakıt tüketim hızı; +
+thrust; F; N; thrust; itki kuvveti; 0
+dv; \Delta v; m/s; gain in speed; hız artışı;
+
+# rotation
+ang; \Delta\theta; rad; angle turned; dönme açısı;
+w0; \omega_0; rad/s; starting angular velocity; ilk açısal hız;
+w1; \omega_1; rad/s; angular velocity 1; birinci açısal hız;
+w2; \omega_2; rad/s; angular velocity 2; ikinci açısal hız;
+w; \omega; rad/s; angular velocity; açısal hız;
+alpha; \alpha; rad/s^2; angular acceleration; açısal ivme;
+I; I; kg m^2; moment of inertia; eylemsizlik momenti; +
+I1; I_1; kg m^2; moment of inertia 1; birinci eylemsizlik momenti; +
+I2; I_2; kg m^2; moment of inertia 2; ikinci eylemsizlik momenti; +
+I_cm; I_\mathrm{CM}; kg m^2; moment of inertia about the centre of mass; kütle merkezine göre eylemsizlik momenti; +
+beta_I; \beta; 1; shape factor I/(mr²): ring 1, disc 1/2, ball 2/5; biçim katsayısı I/(mr²): halka 1, disk 1/2, küre 2/5; 0
+torque; \tau; N m; torque; tork;
+lever; r; m; distance from the axis; eksene uzaklık; +
+K_rot; K_\mathrm{rot}; J; rotational kinetic energy; dönme kinetik enerjisi; 0
+Lz; L; kg m^2/s; angular momentum; açısal momentum;
+w_pr; \omega_p; rad/s; precession rate; presesyon açısal hızı; +
+
+# statics, elasticity
+FA; F_A; N; force of support A; A desteğinin kuvveti;
+FB; F_B; N; force of support B; B desteğinin kuvveti;
+w_beam; W_k; N; weight of the beam; kirişin ağırlığı; 0
+w_load; W_y; N; weight of the load; yükün ağırlığı; 0
+x_load; x; m; distance of the load from A; yükün A'ya uzaklığı; 0
+Y; Y; GPa; Young's modulus; Young modülü; +
+S; S; GPa; shear modulus; kesme modülü; +
+B_m; B; GPa; bulk modulus; hacim modülü; +
+stress; \sigma; MPa; stress; gerilme;
+strain; \epsilon; 1; strain; birim uzama;
+dL; \Delta L; mm; change in length; uzunluk değişimi;
+L0; L_0; m; original length; ilk uzunluk; +
+shift; \Delta x; mm; sideways shift; yana kayma;
+V; V; m^3; volume; hacim; +
+V0; V_0; m^3; original volume; ilk hacim; +
+dV; \Delta V; m^3; change in volume; hacim değişimi;
+dp; \Delta p; Pa; change in pressure; basınç değişimi;
+
+# gravitation
+F_G; F_g; N; gravitational force; kütleçekim kuvveti; 0
+g_r; g; m/s^2; gravitational field; çekim alanı; 0
+a_orb; a; m; semi-major axis; yörüngenin yarı büyük ekseni; +
+v_orb; v; m/s; orbital speed; yörünge hızı; +
+v_esc; v_\mathrm{esc}; m/s; escape speed; kaçış hızı; +
+R_E; R_g; m; radius of the planet; gezegenin yarıçapı; +
+alt; h; m; height above the surface; yüzeyden yükseklik;
+ecc; e; 1; eccentricity; dışmerkezlik; 0
+r_near; r_\mathrm{min}; m; nearest distance; en yakın uzaklık; +
+r_far; r_\mathrm{max}; m; farthest distance; en uzak uzaklık; +
+v_near; v_\mathrm{max}; m/s; speed at the nearest point; en yakın noktadaki hız; +
+v_far; v_\mathrm{min}; m/s; speed at the farthest point; en uzak noktadaki hız; +
+
+# fluids
+rho; \rho; kg/m^3; density; yoğunluk; +
+rho_f; \rho_s; kg/m^3; density of the fluid; sıvının yoğunluğu; +
+rho_o; \rho_c; kg/m^3; density of the object; cismin yoğunluğu; +
+pr; p; Pa; pressure; basınç;
+pr1; p_1; Pa; pressure at place 1; 1. yerdeki basınç;
+pr2; p_2; Pa; pressure at place 2; 2. yerdeki basınç;
+depth; h; m; depth; derinlik; 0
+A1; A_1; m^2; area 1; birinci kesit alanı; +
+A2; A_2; m^2; area 2; ikinci kesit alanı; +
+B_f; B; N; buoyant force; kaldırma kuvveti; 0
+frac; V_b/V; 1; submerged fraction; batan kesir; 0
+w_app; W'; N; apparent weight; görünür ağırlık;
+y1; y_1; m; height of place 1; 1. yerin yüksekliği;
+y2; y_2; m; height of place 2; 2. yerin yüksekliği;
+flow; Q; m^3/s; volume flow rate; hacimsel debi; 0
+eta; \eta; Pa s; viscosity; akmazlık (viskozite); +
+Re; \mathrm{Re}; 1; Reynolds number; Reynolds sayısı; 0
+gamma_s; \gamma; N/m; surface tension; yüzey gerilimi; +
+theta_c; \theta; deg; contact angle; temas açısı; h
+D; D; m; diameter; çap; +
+
+# oscillations and waves
+A; A; m; amplitude; genlik; +
+om; \omega; rad/s; angular frequency; açısal frekans; +
+om0; \omega_0; rad/s; natural angular frequency; doğal açısal frekans; +
+ph; \phi; rad; phase; faz; t
+a_max; a_\mathrm{max}; m/s^2; greatest acceleration; en büyük ivme; 0
+F0; F_0; N; amplitude of the driving force; zorlayıcı kuvvetin genliği; +
+kappa; \kappa; N m/rad; torsion constant; burulma sabiti; +
+At; A(t); m; amplitude at time t; t anındaki genlik; +
+Qf; Q; 1; quality factor; kalite faktörü; +
+lam; \lambda; m; wavelength; dalga boyu; +
+k_w; k; rad/m; wave number; dalga sayısı; +
+mu_l; \mu; kg/m; mass per length; birim uzunluğun kütlesi; +
+v_w; v; m/s; speed of the wave; dalga hızı; +
+y; y; m; displacement of the medium; ortamın yer değiştirmesi;
+Int; I; W/m^2; intensity; şiddet; +
+Int1; I_1; W/m^2; intensity 1; birinci şiddet; +
+Int2; I_2; W/m^2; intensity 2; ikinci şiddet; +
+level; \beta; 1; sound level in dB; ses düzeyi (dB);
+level1; \beta_1; 1; sound level 1 in dB; birinci ses düzeyi (dB);
+level2; \beta_2; 1; sound level 2 in dB; ikinci ses düzeyi (dB);
+r1; r_1; m; distance 1; birinci uzaklık; +
+r2; r_2; m; distance 2; ikinci uzaklık; +
+f_s; f_s; Hz; frequency of the source; kaynağın frekansı; +
+f_o; f_g; Hz; observed frequency; gözlenen frekans; +
+v_o; v_g; m/s; speed of the observer towards the source; gözlemcinin kaynağa doğru hızı;
+v_src; v_k; m/s; speed of the source towards the observer; kaynağın gözlemciye doğru hızı;
+mach; \mathrm{Ma}; 1; Mach number; Mach sayısı; +
+n_h; n; 1; number of the harmonic; harmonik numarası; + n
+f1; f_1; Hz; frequency 1; birinci frekans; +
+f2; f_2; Hz; frequency 2; ikinci frekans; +
+f_beat; f_v; Hz; beat frequency; vuru frekansı; 0
+path; \Delta r; m; path difference; yol farkı;
+order; m; 1; order; mertebe; 0 n
+
+# heat
+T; T; K; temperature; sıcaklık; + K
+T1; T_1; K; temperature 1; birinci sıcaklık; + K
+T2; T_2; K; temperature 2; ikinci sıcaklık; + K
+Tf; T_s; K; final temperature; son sıcaklık; + K
+T_h; T_h; K; temperature of the hot side; sıcak tarafın sıcaklığı; + K
+T_c; T_c; K; temperature of the cold side; soğuk tarafın sıcaklığı; + K
+dT; \Delta T; K; change in temperature; sıcaklık değişimi;
+t_C; t_C; 1; number of degrees Celsius; Celsius derecesi;
+t_F; t_F; 1; number of degrees Fahrenheit; Fahrenheit derecesi;
+al; \alpha; 1/K; coefficient of linear expansion; boyca genleşme katsayısı; +
+bt; \beta; 1/K; coefficient of volume expansion; hacimce genleşme katsayısı; +
+n_mol; n; mol; amount of gas; gazın mol sayısı; +
+V1; V_1; m^3; volume 1; birinci hacim; +
+V2; V_2; m^3; volume 2; ikinci hacim; +
+N_p; N; 1; number of particles; parçacık sayısı; +
+M_mol; M; g/mol; molar mass; mol kütlesi; +
+Q; Q; J; heat; ısı;
+Q1; Q_1; J; heat 1; birinci ısı;
+Q2; Q_2; J; heat 2; ikinci ısı;
+Q_h; Q_h; J; heat from the hot side; sıcak taraftan alınan ısı; 0
+Q_c; Q_c; J; heat at the cold side; soğuk tarafın ısısı; 0
+c_sp; c; J/(kg K); specific heat; özısı; +
+c1; c_1; J/(kg K); specific heat 1; birinci özısı; +
+c2; c_2; J/(kg K); specific heat 2; ikinci özısı; +
+Lh; L; J/kg; latent heat; gizli ısı (hal değişim ısısı); +
+k_th; k; W/(m K); thermal conductivity; ısı iletkenliği; +
+k1; k_1; W/(m K); thermal conductivity 1; birinci ısı iletkenliği; +
+k2; k_2; W/(m K); thermal conductivity 2; ikinci ısı iletkenliği; +
+L1; L_1; m; thickness 1; birinci kalınlık; +
+L2; L_2; m; thickness 2; ikinci kalınlık; +
+Tm; T_a; K; temperature at the joint; ara yüzeyin sıcaklığı; + K
+emis; \varepsilon; 1; emissivity; yayma katsayısı; +
+dU; \Delta U; J; change in internal energy; iç enerji değişimi;
+W_by; W; J; work done by the gas; gazın yaptığı iş;
+dof; f; 1; degrees of freedom: 3, 5 or 6; serbestlik derecesi: 3, 5 ya da 6; +
+Cv; C_V; J/(mol K); molar heat at constant volume; sabit hacimde mol ısısı; +
+Cp; C_P; J/(mol K); molar heat at constant pressure; sabit basınçta mol ısısı; +
+gam; \gamma; 1; ratio of the heats Cp/Cv; ısı oranı Cp/Cv; +
+v_rms; v_\mathrm{rms}; m/s; root-mean-square speed; kare ortalama karekök hız; +
+m0; m_0; kg; mass of one particle; bir parçacığın kütlesi; +
+K_av; \bar K; J; mean kinetic energy of a particle; parçacığın ortalama kinetik enerjisi; +
+d_m; d; nm; diameter of a molecule; molekülün çapı; +
+mfp; \ell; m; mean free path; ortalama serbest yol; +
+n_V; n_V; 1/m^3; particles per volume; birim hacimdeki parçacık sayısı; +
+cop; \mathrm{COP}; 1; coefficient of performance; etkinlik katsayısı; +
+eff_C; e_C; %; Carnot efficiency; Carnot verimi; 0
+dS; \Delta S; J/K; change in entropy; entropi değişimi;
+N2; N_2; N; normal force at the bottom; alttaki normal kuvvet; 0
+
+# electricity
+q; q; C; charge; yük;
+q1; q_1; C; charge 1; birinci yük;
+q2; q_2; C; charge 2; ikinci yük;
+q3; q_3; C; charge 3; üçüncü yük;
+F_e; F_e; N; electric force; elektrik kuvveti;
+Ef; E; N/C; electric field; elektrik alan;
+Ef1; E_1; N/C; field of charge 1; 1. yükün alanı;
+Ef2; E_2; N/C; field of charge 2; 2. yükün alanı;
+Ve; V; V; electric potential; elektrik potansiyeli;
+dV_e; \Delta V; V; potential difference; potansiyel farkı;
+U_e; U_e; J; electric potential energy; elektrik potansiyel enerjisi;
+lam_q; \lambda; C/m; charge per length; çizgisel yük yoğunluğu;
+sig_q; \sigma; C/m^2; charge per area; yüzeysel yük yoğunluğu;
+rho_q; \rho; C/m^3; charge per volume; hacimsel yük yoğunluğu;
+Rs; R; m; radius of the sphere; kürenin yarıçapı; +
+flux_e; \Phi_E; N m^2/C; electric flux; elektrik akısı;
+C; C; F; capacitance; sığa; +
+C1; C_1; F; capacitance 1; birinci sığa; +
+C2; C_2; F; capacitance 2; ikinci sığa; +
+C3; C_3; F; capacitance 3; üçüncü sığa; +
+Cs; C_s; F; capacitance in series; seri eşdeğer sığa; +
+Cpar; C_p; F; capacitance in parallel; paralel eşdeğer sığa; +
+U_C; U; J; energy of the capacitor; kondansatörün enerjisi; 0
+kap; \kappa; 1; dielectric constant; dielektrik sabiti; +
+u_E; u_E; J/m^3; energy per volume; birim hacimdeki enerji; 0
+gap; d; m; distance of the plates; plakalar arası uzaklık; +
+ra; a; m; inner radius; iç yarıçap; +
+rb; b; m; outer radius; dış yarıçap; +
+Ie; I; A; current; akım;
+Ie1; I_1; A; current 1; birinci akım;
+Ie2; I_2; A; current 2; ikinci akım;
+Ie3; I_3; A; current 3; üçüncü akım;
+Re_; R; ohm; resistance; direnç; +
+R1; R_1; ohm; resistance 1; birinci direnç; +
+R2; R_2; ohm; resistance 2; ikinci direnç; +
+R3; R_3; ohm; resistance 3; üçüncü direnç; +
+R0; R_0; ohm; resistance at the first temperature; ilk sıcaklıktaki direnç; +
+Req; R_\mathrm{eq}; ohm; equivalent resistance; eşdeğer direnç; +
+r_in; r; ohm; internal resistance; iç direnç; 0
+emf; \mathcal{E}; V; emf of the source; üretecin emk'sı;
+emf1; \mathcal{E}_1; V; emf 1; birinci emk;
+emf2; \mathcal{E}_2; V; emf 2; ikinci emk;
+Vd1; V_1; V; voltage across 1; 1. elemanın gerilimi;
+Vd2; V_2; V; voltage across 2; 2. elemanın gerilimi;
+Vd3; V_3; V; voltage across 3; 3. elemanın gerilimi;
+rho_r; \rho; ohm m; resistivity; özdirenç; +
+v_d; v_d; m/s; drift speed; sürüklenme hızı; +
+al_r; \alpha; 1/K; temperature coefficient of resistivity; özdirencin sıcaklık katsayısı; +
+P_out; P_\mathrm{out}; W; power in the load; dış devredeki güç; 0
+E_el; E; J; electrical energy; elektrik enerjisi; 0
+tau; \tau; s; time constant; zaman sabiti; +
+q0; q_0; C; greatest charge; en büyük yük; +
+I0; I_0; A; starting or greatest current; ilk ya da en büyük akım; +
+
+# magnetism
+B; B; T; magnetic field; manyetik alan;
+F_B; F_B; N; magnetic force; manyetik kuvvet;
+Nt; N; 1; number of turns; sarım sayısı; +
+n_L; n; 1/m; turns per length; birim uzunluktaki sarım; +
+mu_d; \mu; A m^2; magnetic moment; manyetik moment; +
+flux; \Phi_B; Wb; magnetic flux; manyetik akı;
+dB; \Delta B; T; change in the field; alan değişimi;
+emf_i; \mathcal{E}; V; induced emf; indüksiyon emk'sı;
+emf_m; \mathcal{E}_\mathrm{max}; V; greatest emf; en büyük emk; +
+Lm; L; H; inductance; indüktans; +
+Mm; M; H; mutual inductance; karşılıklı indüktans; +
+dI; \Delta I; A; change in current; akım değişimi;
+U_L; U; J; energy of the coil; bobinin enerjisi; 0
+V_H; \Delta V_H; V; Hall voltage; Hall gerilimi;
+thick; t; m; thickness; kalınlık; +
+V_rms; V_\mathrm{rms}; V; rms voltage; etkin gerilim; +
+V_m; V_\mathrm{max}; V; peak voltage; tepe gerilimi; +
+I_rms; I_\mathrm{rms}; A; rms current; etkin akım; +
+I_m; I_\mathrm{max}; A; peak current; tepe akımı; +
+XL; X_L; ohm; inductive reactance; indüktif reaktans; 0
+XC; X_C; ohm; capacitive reactance; kapasitif reaktans; 0
+Z; Z; ohm; impedance; empedans; +
+phz; \phi; deg; phase angle; faz açısı; l
+N1; N_1; 1; turns of the primary; birincil sarım sayısı; +
+N2t; N_2; 1; turns of the secondary; ikincil sarım sayısı; +
+Em; E_\mathrm{max}; V/m; amplitude of the electric field; elektrik alan genliği; +
+Bm; B_\mathrm{max}; T; amplitude of the magnetic field; manyetik alan genliği; +
+p_rad; P; Pa; radiation pressure; ışınım basıncı; 0
+refl; \rho; 1; reflected fraction; yansıyan kesir; 0
+
+# light
+n1; n_1; 1; refractive index 1; birinci kırılma indisi; +
+n2; n_2; 1; refractive index 2; ikinci kırılma indisi; +
+ni; n; 1; refractive index; kırılma indisi; +
+th1; \theta_1; deg; angle of incidence; geliş açısı; q
+th2; \theta_2; deg; angle of refraction; kırılma açısı; q
+th_c; \theta_c; deg; critical angle; sınır açısı; q
+apex; A; deg; apex angle of the prism; prizmanın tepe açısı; q
+dev; \delta; deg; least deviation; en küçük sapma açısı; q
+fo; f; m; focal length; odak uzaklığı;
+fo1; f_1; m; focal length 1; birinci odak uzaklığı;
+fo2; f_2; m; focal length 2; ikinci odak uzaklığı;
+po; p; m; distance of the object; cismin uzaklığı;
+qi; q; m; distance of the image; görüntünün uzaklığı;
+po1; p_1; m; distance of the object from lens 1; cismin 1. merceğe uzaklığı;
+qi1; q_1; m; image of lens 1; 1. merceğin görüntüsü;
+po2; p_2; m; object distance for lens 2; 2. mercek için cisim uzaklığı;
+qi2; q_2; m; image of lens 2; 2. merceğin görüntüsü;
+mag; M; 1; magnification; büyütme;
+mag1; M_1; 1; magnification of lens 1; 1. merceğin büyütmesi;
+mag2; M_2; 1; magnification of lens 2; 2. merceğin büyütmesi;
+ho; h; m; height of the object; cismin boyu; +
+hi; h'; m; height of the image; görüntünün boyu;
+Rc; R; m; radius of curvature; eğrilik yarıçapı;
+Rc1; R_1; m; radius of curvature 1; birinci eğrilik yarıçapı;
+Rc2; R_2; m; radius of curvature 2; ikinci eğrilik yarıçapı;
+Pw; P; 1/m; power of the lens in dioptres; merceğin diyoptri gücü;
+d_app; d'; m; apparent depth; görünür derinlik; +
+near; N; m; near point of the eye; gözün yakın noktası; + =0.25
+f_ob; f_o; m; focal length of the objective; objektifin odak uzaklığı; +
+f_ey; f_e; m; focal length of the eyepiece; okülerin odak uzaklığı; +
+d_s; d; m; distance of the slits; yarıklar arası uzaklık; +
+a_s; a; m; width of the slit; yarık genişliği; +
+Ls; L; m; distance of the screen; perdenin uzaklığı; +
+y_s; y; m; place on the screen; perdedeki yer; 0
+dy; \Delta y; m; distance of neighbouring fringes; saçak aralığı; +
+film; t; nm; thickness of the film; zarın kalınlığı; +
+th_r; \theta_\mathrm{min}; rad; smallest angle that is resolved; ayırt edilebilen en küçük açı; +
+lines; N/L; 1/m; lines per length; birim uzunluktaki çizgi; +
+th_B; \theta_p; deg; Brewster's angle; Brewster açısı; q
+dm; \Delta L; m; mirror displacement; aynanın yer değiştirmesi; +
+Nf; N; 1; number of fringes; saçak sayısı; +
+
+# modern physics
+gr; \gamma; 1; Lorentz factor; Lorentz çarpanı; +
+t_p; \Delta t_0; s; proper time; özel (has) zaman; +
+t_l; \Delta t; s; time seen from outside; dışarıdan ölçülen süre; +
+L_p; L_0; m; proper length; has uzunluk; +
+L_l; L; m; length seen from outside; dışarıdan ölçülen uzunluk; +
+u_r; u; m/s; velocity seen from outside; dışarıdan görülen hız;
+u_p; u'; m/s; velocity in the moving frame; hareketli sistemdeki hız;
+E0; E_0; MeV; rest energy; durgun kütle enerjisi; +
+E_t; E; MeV; total energy; toplam enerji; +
+K_r; K; MeV; relativistic kinetic energy; göreli kinetik enerji; 0
+p_r; p; kg m/s; relativistic momentum; göreli momentum; 0
+E_ph; E; eV; photon energy; foton enerjisi; +
+p_ph; p; kg m/s; momentum of the photon; fotonun momentumu; +
+phi_w; \phi; eV; work function; eşik (bağlanma) enerjisi; +
+K_m; K_\mathrm{max}; eV; greatest energy of the electrons; elektronların en büyük enerjisi; 0
+V_stop; \Delta V_s; V; stopping potential; durdurma potansiyeli; 0
+f_c; f_c; Hz; cutoff frequency; eşik frekansı; +
+lam_c; \lambda_c; m; cutoff wavelength; eşik dalga boyu; +
+lam1; \lambda_0; m; wavelength before; önceki dalga boyu; +
+lam2; \lambda'; m; wavelength after; sonraki dalga boyu; +
+dlam; \Delta\lambda; m; shift of the wavelength; dalga boyu kayması;
+th_s; \theta; deg; scattering angle; saçılma açısı; h
+lam_m; \lambda_\mathrm{max}; m; wavelength of greatest emission; en çok ışınan dalga boyu; +
+E_n; E_n; eV; energy of level n; n. düzeyin enerjisi;
+E_1; E_1; eV; energy of the lowest level; en alt düzeyin enerjisi;
+nq; n; 1; quantum number; kuantum sayısı; + n
+nq1; n_1; 1; lower level; alt düzey; + n
+nq2; n_2; 1; upper level; üst düzey; + n
+Zq; Z; 1; atomic number; atom numarası; + n
+r_n; r_n; nm; radius of orbit n; n. yörüngenin yarıçapı; +
+U_b; U; eV; height of the barrier; engelin yüksekliği; +
+E_k; E; eV; energy of the particle; parçacığın enerjisi; +
+Ckap; C; 1/m; decay constant in the barrier; engel içindeki sönüm katsayısı; +
+Tr; T; 1; transmission probability; geçme olasılığı; +
+dx_q; \Delta x; m; uncertainty of position; konum belirsizliği; +
+dp_q; \Delta p; kg m/s; uncertainty of momentum; momentum belirsizliği; +
+An; A; 1; mass number; kütle numarası; + n
+Nn; N; 1; number of neutrons; nötron sayısı; 0 n
+Ma; M; u; mass of the atom; atomun kütlesi; +
+Eb; E_b; MeV; binding energy; bağlanma enerjisi; +
+Eba; E_b/A; MeV; binding energy per nucleon; nükleon başına bağlanma enerjisi; +
+lam_d; \lambda; 1/s; decay constant; bozunma sabiti; +
+T_half; T_{1/2}; s; half-life; yarı ömür; +
+Nq; N; 1; nuclei left; kalan çekirdek sayısı; +
+Nq0; N_0; 1; nuclei at the start; baştaki çekirdek sayısı; +
+Act; R; Bq; activity; aktiflik; +
+Act0; R_0; Bq; activity at the start; baştaki aktiflik; +
+Ma1; M_1; u; mass before, first; önceki birinci kütle; +
+Ma2; M_2; u; mass before, second; önceki ikinci kütle; 0
+Ma3; M_3; u; mass after, first; sonraki birinci kütle; +
+Ma4; M_4; u; mass after, second; sonraki ikinci kütle; 0
+Qn; Q; MeV; energy released; açığa çıkan enerji;
+dm_; \Delta m; kg; mass turned into energy; enerjiye dönüşen kütle; +
+dose; D; Gy; absorbed dose; soğurulan doz; +
+rbe; \mathrm{RBE}; 1; weighting factor; biyolojik etki katsayısı; +
+doseq; H; Sv; equivalent dose; eşdeğer doz; +
+H0; H_0; km/(s pc); Hubble constant; Hubble sabiti; + =7.0e-5
+zr; z; 1; redshift; kırmızıya kayma;
+EF; E_F; eV; Fermi energy; Fermi enerjisi; +
+ne; n_e; 1/m^3; electrons per volume; birim hacimdeki elektron; +
+Is; I_0; A; saturation current; doyma akımı; +
+Jr; J; 1; rotational quantum number; dönme kuantum sayısı; + n
+mu_r; \mu; kg; reduced mass; indirgenmiş kütle; +
+nv; v; 1; vibrational quantum number; titreşim kuantum sayısı; 0 n
+pr0; P_0; Pa; pressure at height 0; sıfır yükseklikteki basınç; +
+chi; \chi; 1; magnetic susceptibility; manyetik alınganlık; +
+skin; \delta; m; skin depth; yüzey kalınlığı (skin) derinliği; +
+sig_c; \sigma; S/m; conductivity; iletkenlik; +
+steps; N; 1; number of steps; adım sayısı; +
+D_rms; D_\mathrm{rms}; m; rms distance from the start; başlangıçtan ortalama uzaklık; +
+p_vap1; P_1; Pa; vapour pressure at temperature 1; 1. sıcaklıktaki buhar basıncı; +
+p_vap2; P_2; Pa; vapour pressure at temperature 2; 2. sıcaklıktaki buhar basıncı; +
+LhM; L; J/mol; latent heat per mole; mol başına buharlaşma ısısı; +
+r_s; r_s; m; Schwarzschild radius; Schwarzschild yarıçapı; +
+al_p; \alpha; m^3; polarisability; kutuplanabilirlik; +
+r_0; r_0; fm; radius constant of nuclei; çekirdek yarıçapı sabiti; + =1.2
+v_00; v_{00}; m/s; speed of sound at 0 °C; 0 °C'deki ses hızı; + =331.3
+T_0; T_0; K; zero of the Celsius scale; Celsius sıfırı; + K =273.15
+B1; B_1; T; magnetic field 1; birinci manyetik alan; +
+B2; B_2; T; magnetic field 2; ikinci manyetik alan; +
+
+# further
+dh; \Delta h; m; difference in height; yükseklik farkı; 0
+dp_m; \Delta P_\mathrm{max}; Pa; pressure amplitude; basınç genliği; 0
+v_av; \bar{v}; m/s; mean speed of the molecules; moleküllerin ortalama hızı; +
+v_mp; v_{mp}; m/s; most probable speed; en olası hız; +
+p_e; p; C m; dipole moment; dipol momenti; +
+R_g; R_g; ohm; resistance of the galvanometer; galvanometrenin direnci; +
+I_g; I_g; A; current for full deflection; tam sapma akımı; +
+Rx; R_x; ohm; unknown resistance; bilinmeyen direnç; +
+cosphi; \cos\phi; 1; power factor; güç çarpanı; +
+I_d; I_d; A; displacement current; yer değiştirme akımı;
+dEf; \Delta E; V/m; change in the electric field; elektrik alan değişimi;
+NA_; \mathrm{NA}; 1; numerical aperture; sayısal açıklık; +
+f_num; N; 1; f-number; diyafram sayısı; +
+far; d_\infty; m; far point of the eye; gözün uzak noktası; +
+P_r; P'; 1/m; power of reading glasses; yakın gözlüğünün gücü;
+Rpow; R; 1; resolving power; ayırma gücü; +
+dx_r; \Delta x; m; distance of two events; iki olayın uzaklığı; 0
+s_int; \Delta s; m; space-time interval; uzay-zaman aralığı; 0
+occ; \bar{n}; 1; mean number of quanta; ortalama kuantum sayısı; +
+lq; l; 1; orbital quantum number; yörünge kuantum sayısı; 0 n
+mq; m_l; 1; magnetic quantum number; manyetik kuantum sayısı; n
+Lq; L; J s; angular momentum of the electron; elektronun açısal momentumu; 0
+E_g; E_g; eV; band gap; bant aralığı; +
+madel; \alpha; 1; Madelung constant; Madelung sabiti; +
+n_r; n; 1; exponent of the repulsion; itme üssü; +
+U_0; U_0; eV; lattice energy per pair; iyon çifti başına örgü enerjisi; +
+share; N/N_0; 1; share that is left; kalan kesir; +
+mu_x; \mu; 1/m; absorption coefficient; soğurma katsayısı; +
+half_t; x_{1/2}; m; half-value thickness; yarı kalınlık; +
+Dif; D; m^2/s; diffusion constant; difüzyon katsayısı; +
+df; \Delta f; Hz; bandwidth; bant genişliği; +

@@ -11,9 +11,10 @@ the command line, from Python, from JavaScript, or as a Rust library.
 - **Every run can be repeated.** One scenario file holds the whole experiment, and every result
   carries its scenario and the version that produced it.
 
-This version covers classical mechanics, including setups that you build from parts: bodies, slopes,
-ropes and pulleys, springs, hinges, gears and motors. Waves, optics, electromagnetism, thermodynamics, fluids,
-relativity, quantum physics, astronomy and cosmology are planned.
+It simulates classical mechanics, including setups that you build from parts: bodies, slopes, ropes
+and pulleys, springs, hinges, gears and motors. It solves textbook problems step by step in more
+than 300 topics: mechanics, waves, heat, electricity and magnetism, light and modern physics.
+Simulations of the other branches are planned.
 
 ## Install
 
@@ -46,6 +47,9 @@ pqz fit oscillator --data measured.csv --find "stiffness=1 N/m..100 N/m"
 pqz lyapunov double_pendulum --duration "400 s"          # how chaotic is it?
 pqz questions scenarios/quiz_projectile.toml -o quiz.xml # exercises: .md, .tex, Moodle .xml
 pqz plot pendulum --y theta -o figure.svg    # or .tex
+pqz topics                                   # textbook problems: the topics
+pqz problem lens -g "fo=10 cm" -g "po=30 cm" -f qi       # solved step by step
+pqz practice lens                            # an exercise with new numbers
 pqz validate                                 # check every core
 pqz cores                                    # which core answers for which law
 pqz quantities                               # names, units and signs used everywhere
@@ -69,6 +73,26 @@ Checks
 
 Solving for unknowns, optimising, state maps, fitting, chaos and exercises are described in
 [Studies](https://github.com/bayramkotan/physiqz/blob/main/docs/studies.md).
+
+## Textbook problems
+
+```text
+$ pqz problem -g "lam=300 nm" -g "phi_w=2.46 eV" -f K_m
+Photoelectric effect
+  ...
+  1. frequency
+       c = lam*f
+       f = c/lam
+       f = 2.99792e8/3e-7
+       f = 9.9931e14 Hz
+  2. greatest energy of the electrons
+       K_m = h_P*f - phi_w
+       K_m = 6.62607e-34*9.99308e14 - 3.94135e-19
+       K_m = 1.6728 eV
+```
+
+Any quantity of a topic can be given or asked, and you can add your own equations. See
+[Textbook problems](https://github.com/bayramkotan/physiqz/blob/main/docs/problems.md).
 
 ## Build your own setup
 
@@ -113,6 +137,7 @@ u["range"]["std_dev"]
 
 physiqz.solve("projectile", {"angle": ("0 deg", "90 deg")}, {"range": "30 m"}, speed="20 m/s")
 physiqz.fit("oscillator", {"t": t, "x": x}, {"stiffness": ("1 N/m", "100 N/m")})
+physiqz.problem("lens", {"fo": "10 cm", "po": "30 cm"}, "qi")      # step by step
 ```
 
 ## JavaScript
@@ -182,7 +207,8 @@ the [validation report](https://github.com/bayramkotan/physiqz/blob/main/docs/va
 result.
 
 The assembly core is checked against textbook problems, and against seven of these models wherever
-both can solve the same problem.
+both can solve the same problem. Every textbook topic has an example with a separately calculated
+answer, and each example is also solved backwards.
 
 ## Structure
 
@@ -201,9 +227,10 @@ Python'dan, JavaScript'ten ya da Rust kütüphanesi olarak kullanılır.
 - **Her hesap tekrarlanabilir.** Deneyin tamamı tek bir senaryo dosyasındadır; her sonuç kendi
   senaryosunu ve sürümünü taşır.
 
-Bu sürüm klasik mekaniği kapsar; cisimler, eğik düzlemler, ipler ve makaralar, yaylar, menteşeler,
-dişliler ve motorlarla kendi düzeneğinizi de kurabilirsiniz. Dalgalar, optik, elektromanyetizma, termodinamik, akışkanlar,
-görelilik, kuantum fiziği, astronomi ve kozmoloji planlanıyor.
+Klasik mekaniği simüle eder; cisimler, eğik düzlemler, ipler ve makaralar, yaylar, menteşeler,
+dişliler ve motorlarla kendi düzeneğinizi de kurabilirsiniz. Ders kitabı sorularını 300'den çok konuda
+adım adım çözer: mekanik, dalgalar, ısı, elektrik ve manyetizma, ışık ve modern fizik. Öteki alanların
+simülasyonları planlanıyor.
 
 ```bash
 pip install physiqz      # komut satırı ve Python
@@ -218,6 +245,9 @@ pqz new setup -o duzenek.toml            # parçalardan düzenek kur
 pqz solve projectile --find "angle=0 deg..90 deg" --target "range=30 m"   # bilinmeyeni bul
 pqz map scenarios/slide_or_stay.toml -o harita.svg        # nerede ne olur
 pqz questions scenarios/quiz_projectile.toml -o soru.xml  # soru hazırla (.md, .tex, Moodle)
+pqz topics --lang tr                     # soru konuları
+pqz problem lens -g "fo=10 cm" -g "po=30 cm" -f qi --lang tr   # adım adım çözüm
+pqz practice lens --lang tr              # yeni sayılarla alıştırma
 pqz validate                             # bütün çekirdekleri denetle
 pqz update                               # güncelle
 ```

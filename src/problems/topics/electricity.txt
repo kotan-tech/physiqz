@@ -1,0 +1,267 @@
+@ coulomb | 23 | Coulomb's law | Coulomb yasası
+F_e = k_e*q1*q2/r^2 | positive: they repel | artı: iterler
+> q1=1.602176634e-19 C, q2=-1.602176634e-19 C, r=5.3e-11 m -> F_e=-8.2134e-8 N
+@ three_charges | 23 | Charge between two others | İki yükün arasındaki yük
+F_e = k_e*q3*(q1/r1^2 - q2/r2^2) | towards charge 2; q3 lies between them | 2. yüke doğru; q3 aralarında
+d = r1 + r2
+> q1=15 uC, q2=6 uC, d=2 m, F_e=0 N, q3=-1 uC -> r1=1.2251 m
+@ point_field | 23 | Field of a point charge | Noktasal yükün alanı
+Ef = k_e*q/r^2
+F_e = q1*Ef | on a charge q1 there | oradaki q1 yüküne
+> q=1 uC, r=0.3 m -> Ef=99861 N/C
+@ field_cross | 23 | Two fields at right angles | Dik iki elektrik alan
+Ef1 = k_e*q1/r1^2
+Ef2 = k_e*q2/r2^2
+Ef = sqrt(Ef1^2 + Ef2^2)
+> q1=3 nC, r1=0.3 m, q2=4 nC, r2=0.3 m -> Ef=499.31 N/C
+@ charge_in_field | 23 | Charge speeding up in an even field | Düzgün alanda hızlanan yük
+q*Ef = m*a
+v^2 = v0^2 + 2*a*x
+v = v0 + a*t
+> q=1.602176634e-19 C, Ef=640 N/C, m=1.67262e-27 kg, v0=0 m/s, v=1.2e6 m/s -> t=1.9574e-5 s
+@ deflection | 23 | Electron shot across an even field | Düzgün alana dik giren yük
+a = q*Ef/m
+L = v0*t | crossing | geçiş
+y = 1/2*a*t^2 | sideways | yana sapma
+> q=1.602176634e-19 C, Ef=200 N/C, m=9.10938e-31 kg, v0=3e6 m/s, L=0.1 m -> y=0.019543 m
+@ flux | 24 | Electric flux and Gauss's law | Elektrik akısı ve Gauss yasası
+flux_e = Ef*area*cos(theta1)
+flux_e = q/eps0 | q inside the closed surface | q kapalı yüzeyin içinde
+> q=1 uC -> flux_e=1.1294e5 N m^2/C
+@ line_charge | 24 | Field of a long charged line | Uzun yüklü telin alanı
+Ef = lam_q/(2*pi*eps0*r)
+> lam_q=2 nC/m, r=10 cm -> Ef=359.5 N/C
+@ plane_charge | 24 | Field of a charged plane | Yüklü düzlemin alanı
+Ef = sig_q/(2*eps0)
+sig_q = q/area
+> sig_q=1 nC/m^2 -> Ef=56.471 N/C
+@ ball_charge | 24 | Inside an evenly charged ball | Düzgün yüklü kürenin içi
+Ef = k_e*q*r/Rs^3
+rho_q = q/(4/3*pi*Rs^3)
+> q=1 uC, Rs=10 cm, r=5 cm -> Ef=4.4938e5 N/C
+@ voltage_field | 25 | Voltage and even field | Gerilim ve düzgün alan
+dV_e = Ef*d
+W = q*dV_e
+> dV_e=12 V, d=0.3 cm -> Ef=4000 N/C
+@ accelerate | 25 | Charge speeding through a voltage | Gerilimle hızlanan yük
+q*dV_e = 1/2*m*speed^2
+K = q*dV_e
+> q=1.602176634e-19 C, dV_e=120 V, m=1.67262e-27 kg -> speed=1.5162e5 m/s
+@ point_potential | 25 | Potential of a point charge | Noktasal yükün potansiyeli
+Ve = k_e*q/r
+U_e = q1*Ve
+> q=2 uC, r=4 m -> Ve=4493.8 V
+@ pair_energy | 25 | Energy of two charges | İki yükün enerjisi
+U_e = k_e*q1*q2/r
+> q1=2 uC, q2=-6 uC, r=3 m -> U_e=-0.03595 J
+@ two_potentials | 25 | Potential of two charges | İki yükün potansiyeli
+Ve = k_e*q1/r1 + k_e*q2/r2
+> q1=2 uC, r1=4 m, q2=-6 uC, r2=5 m -> Ve=-6291.3 V
+@ closest | 25 | Closest approach of two charges | İki yükün en çok yaklaşması
+1/2*m*v0^2 = k_e*q1*q2/r
+> m=6.6447e-27 kg, v0=2e7 m/s, q1=3.204353e-19 C, q2=1.2657195e-17 C -> r=2.743e-14 m
+@ capacitor | 26 | Capacitor | Kondansatör
+q = C*dV_e
+U_C = 1/2*C*dV_e^2
+U_C = q^2/(2*C)
+> C=3 uF, dV_e=12 V -> U_C=2.16e-4 J
+@ plates | 26 | Parallel plates | Paralel plakalı kondansatör
+C = kap*eps0*area/gap
+Ef = dV_e/gap
+u_E = 1/2*kap*eps0*Ef^2
+q = C*dV_e
+> kap=3.7, area=6 cm^2, gap=1 mm -> C=1.9656e-11 F
+@ capacitors | 26 | Three capacitors | Üç kondansatör
+1/Cs = 1/C1 + 1/C2 + 1/C3 | in series | seri
+Cpar = C1 + C2 + C3 | in parallel | paralel
+> C1=3 uF, C2=6 uF, C3=2 uF -> Cs=1 uF
+@ two_capacitors | 26 | Two capacitors in series on a source | Üretece seri bağlı iki kondansatör
+Cs = C1*C2/(C1 + C2)
+q = Cs*dV_e | the same charge on both | ikisinde de aynı yük
+q = C1*Vd1
+q = C2*Vd2
+> C1=3 uF, C2=6 uF, dV_e=9 V -> Vd1=6 V
+@ share_charge | 26 | Two charged capacitors joined | Birleştirilen yüklü iki kondansatör
+C1*Vd1 + C2*Vd2 = (C1 + C2)*dV_e | charge stays | yük korunur
+> C1=2 uF, Vd1=12 V, C2=4 uF, Vd2=0 V -> dV_e=4 V
+@ coaxial | 26 | Cylindrical capacitor | Silindirik kondansatör
+C = 2*pi*eps0*L/ln(rb/ra)
+> L=1 m, ra=1 mm, rb=3 mm -> C=5.0638e-11 F
+@ sphere_cap | 26 | Spherical capacitor | Küresel kondansatör
+C = 4*pi*eps0*ra*rb/(rb - ra)
+> ra=7 cm, rb=14 cm -> C=1.5577e-11 F
+
+@ ohm | 27 | Ohm's law and power | Ohm yasası ve güç
+dV_e = Ie*Re_
+P = Ie*dV_e
+E_el = P*t
+q = Ie*t
+> dV_e=120 V, Re_=8 ohm -> P=1800 W
+@ wire | 27 | Resistance of a wire | Telin direnci
+Re_ = rho_r*L/area
+area = pi*D^2/4
+> rho_r=1.7e-8 ohm m, L=10 m, D=1 mm -> Re_=0.21645 ohm
+@ hot_wire | 27 | Resistance and temperature | Direnç ve sıcaklık
+Re_ = R0*(1 + al_r*dT)
+> R0=50 ohm, al_r=3.92e-3 1/K, Re_=76.8 ohm -> dT=136.73 K
+@ drift | 27 | Drift speed of electrons | Elektronların sürüklenme hızı
+Ie = ne*e*v_d*area
+> ne=8.46e28 1/m^3, area=3.31e-6 m^2, Ie=10 A -> v_d=2.2289e-4 m/s
+@ series | 28 | Resistors in series | Seri bağlı dirençler
+Req = R1 + R2 + R3
+dV_e = Ie*Req
+Vd1 = Ie*R1
+Vd2 = Ie*R2
+Vd3 = Ie*R3
+> R1=8 ohm, R2=4 ohm, R3=2 ohm, dV_e=42 V -> Ie=3 A
+@ parallel | 28 | Resistors in parallel | Paralel bağlı dirençler
+1/Req = 1/R1 + 1/R2 + 1/R3
+dV_e = Ie*Req
+dV_e = Ie1*R1
+dV_e = Ie2*R2
+dV_e = Ie3*R3
+P = dV_e^2/Req
+> R1=3 ohm, R2=6 ohm, R3=9 ohm, dV_e=18 V -> Ie=11 A
+@ mixed | 28 | One resistor before two in parallel | Paralel iki dirence seri bir direnç
+Req = R1 + R2*R3/(R2 + R3)
+dV_e = Ie1*Req
+Vd1 = Ie1*R1
+Vd2 = dV_e - Vd1
+Ie2 = Vd2/R2
+Ie3 = Vd2/R3
+> R1=12 ohm, R2=6 ohm, R3=3 ohm, dV_e=42 V -> Ie3=2 A
+@ battery | 28 | Battery with internal resistance | İç dirençli üreteç
+emf = Ie*(Re_ + r_in)
+dV_e = emf - Ie*r_in | terminal voltage | uç gerilimi
+P_out = Ie^2*Re_
+P = emf*Ie
+> emf=12 V, r_in=0.05 ohm, Re_=3 ohm -> dV_e=11.803 V
+@ kirchhoff | 28 | Two loops (Kirchhoff) | İki gözlü devre (Kirchhoff)
+Ie1 + Ie2 = Ie3 | junction; I3 flows through R3 | düğüm; I3, R3'ten geçer
+emf1 = Ie1*R1 + Ie3*R3 | first loop | birinci göz
+emf2 = Ie2*R2 + Ie3*R3 | second loop | ikinci göz
+> emf1=10 V, emf2=20 V, R1=2 ohm, R2=4 ohm, R3=6 ohm -> Ie3=1.8182 A
+@ rc_charge | 28 | Charging a capacitor | Kondansatörün dolması
+tau = Re_*C
+q0 = C*emf
+q = q0*(1 - exp(-t/tau))
+Ie = emf/Re_*exp(-t/tau)
+> emf=12 V, C=5 uF, Re_=8e5 ohm, t=4 s -> q=3.7927e-5 C
+@ rc_discharge | 28 | Discharging a capacitor | Kondansatörün boşalması
+tau = Re_*C
+q = q0*exp(-t/tau)
+Ie = q0/tau*exp(-t/tau)
+> Re_=1 Mohm, C=2 uF, q0=10 uC, q=2.5 uC -> t=2.7726 s
+
+@ lorentz | 29 | Force on a moving charge | Hareketli yüke etkiyen kuvvet
+F_B = q*speed*B*sin(theta1)
+> q=1.602176634e-19 C, speed=8e6 m/s, B=0.025 T, theta1=60 deg -> F_B=2.775e-14 N
+@ cyclotron | 29 | Circle in a magnetic field | Manyetik alanda çembersel hareket
+r = m*speed/(q*B)
+Tp = 2*pi*m/(q*B)
+f = 1/Tp
+K = 1/2*m*speed^2
+> q=1.602176634e-19 C, m=1.67262e-27 kg, B=0.35 T, r=14 cm -> speed=4.6936e6 m/s
+@ selector | 29 | Velocity selector and mass spectrometer | Hız seçici ve kütle spektrometresi
+speed = Ef/B1
+m/q = r*B2/speed | then it circles in the field B2 | sonra B2 alanında döner
+> Ef=2500 N/C, B1=0.035 T, B2=0.035 T, q=1.602176634e-19 C, m=2.18e-26 kg -> r=0.27767 m
+@ accelerated_circle | 29 | Charge speeded by a voltage, then in a field | Gerilimle hızlanıp manyetik alana giren yük
+q*dV_e = 1/2*m*speed^2
+r = m*speed/(q*B)
+> q=1.602176634e-19 C, m=9.10938e-31 kg, dV_e=350 V, r=7.5 cm -> B=8.4117e-4 T
+@ wire_force | 29 | Force on a wire | Tele etkiyen manyetik kuvvet
+F_B = B*Ie*L*sin(theta1)
+> B=0.5 T, Ie=10 A, L=2 m, theta1=90 deg -> F_B=10 N
+@ coil_torque | 29 | Torque on a coil | Bobine etkiyen tork
+mu_d = Nt*Ie*area
+torque = mu_d*B*sin(theta1)
+> Nt=25, Ie=15 mA, area=45.9 cm^2, B=0.35 T, theta1=90 deg -> torque=6.0244e-4 N m
+@ hall | 29 | Hall effect | Hall olayı
+V_H = Ie*B/(ne*e*thick)
+> Ie=5 A, B=1.2 T, ne=8.46e28 1/m^3, thick=0.1 cm -> V_H=4.4266e-7 V
+@ long_wire | 30 | Field of a long wire | Uzun telin manyetik alanı
+B = mu0*Ie/(2*pi*r)
+> Ie=10 A, r=5 cm -> B=4e-5 T
+@ two_wires | 30 | Force between parallel wires | Paralel teller arasındaki kuvvet
+F_B/L = mu0*Ie1*Ie2/(2*pi*r)
+> Ie1=10 A, Ie2=5 A, r=5 cm, L=1 m -> F_B=2e-4 N
+@ coil_field | 30 | Field of a circular loop | Çembersel halkanın alanı
+B = Nt*mu0*Ie*r^2/(2*(x^2 + r^2)^(3/2)) | on the axis, x from the centre | eksen üzerinde, merkezden x
+> Nt=1, Ie=2 A, r=3 cm, x=0 m -> B=4.1888e-5 T
+@ solenoid | 30 | Solenoid and toroid | Selenoid ve toroid
+B = mu0*n_L*Ie
+n_L = Nt/L | for a toroid L is its circumference | toroidde L çevresidir
+> Nt=400, L=0.2 m, Ie=3 A -> B=7.5398e-3 T
+@ faraday | 31 | Faraday's law | Faraday yasası
+emf_i = Nt*area*dB/t*cos(theta1)
+Ie = emf_i/Re_
+flux = B*area*cos(theta1)
+> Nt=200, area=0.0324 m^2, dB=0.5 T, t=0.8 s, theta1=0 deg -> emf_i=4.05 V
+@ sliding_rod | 31 | Rod sliding in a magnetic field | Manyetik alanda kayan çubuk
+emf_i = B*L*speed
+Ie = emf_i/Re_
+F_B = B*Ie*L
+P = F_B*speed
+> B=2.5 T, L=1.2 m, Re_=6 ohm, Ie=0.5 A -> speed=1 m/s
+@ generator | 31 | Generator | Jeneratör
+emf_m = Nt*B*area*w
+w = 2*pi*f
+> Nt=8, B=0.5 T, area=0.09 m^2, f=60 Hz -> emf_m=135.72 V
+@ inductor | 32 | Inductance of a solenoid | Selenoidin indüktansı
+Lm = mu0*Nt^2*area/L
+emf_i = -Lm*dI/t
+U_L = 1/2*Lm*Ie^2
+> Nt=300, L=25 cm, area=4 cm^2 -> Lm=1.8096e-4 H
+@ mutual | 32 | Mutual inductance | Karşılıklı indüktans
+emf_i = -Mm*dI/t
+> Mm=0.1 H, dI=5 A, t=0.01 s -> emf_i=-50 V
+@ rl | 32 | Current in a coil and resistor | Bobin ve dirençli devre (RL)
+tau = Lm/Re_
+I0 = emf/Re_
+Ie = I0*(1 - exp(-t/tau))
+> Lm=30 mH, Re_=6 ohm, emf=12 V, t=2 ms -> Ie=0.65936 A
+@ lc | 32 | Oscillating circuit | LC devresi
+om = 1/sqrt(Lm*C)
+f = om/(2*pi)
+q0^2/(2*C) = 1/2*Lm*I0^2 | the energy moves to and fro | enerji gidip gelir
+> Lm=2.81 mH, C=9 pF -> f=1.0008e6 Hz
+@ rlc_damped | 32 | Damped oscillating circuit | Sönümlü RLC devresi
+om0 = 1/sqrt(Lm*C)
+om = sqrt(om0^2 - (Re_/(2*Lm))^2)
+> Lm=10 mH, C=1 uF, Re_=20 ohm -> om=9949.9 rad/s
+@ ac_resistor | 33 | Peak and rms values | Tepe ve etkin değerler
+V_rms = V_m/sqrt(2)
+I_rms = I_m/sqrt(2)
+V_rms = I_rms*Re_
+P = I_rms^2*Re_
+> V_m=200 V, Re_=100 ohm -> I_rms=1.4142 A
+@ rlc | 33 | RLC series circuit | Seri RLC devresi
+om = 2*pi*f
+XL = om*Lm
+XC = 1/(om*C)
+Z = sqrt(Re_^2 + (XL - XC)^2)
+V_rms = I_rms*Z
+tan(phz) = (XL - XC)/Re_
+P = I_rms^2*Re_
+> Re_=425 ohm, Lm=1.25 H, C=3.5 uF, f=60 Hz -> Z=512.63 ohm
+@ resonance | 33 | Resonance of a circuit | Devrenin rezonansı
+om0 = 1/sqrt(Lm*C)
+om0 = 2*pi*f
+Qf = om0*Lm/Re_
+> Re_=150 ohm, Lm=20 mH, om0=5000 rad/s -> C=2e-6 F
+@ transformer | 33 | Transformer | Transformatör
+Vd1/Vd2 = N1/N2t
+Ie1*Vd1 = Ie2*Vd2 | without losses | kayıpsız
+> Vd1=230 V, N1=1000, N2t=50 -> Vd2=11.5 V
+@ em_wave | 34 | Electromagnetic wave | Elektromanyetik dalga
+Em = c*Bm
+Int = Em^2/(2*mu0*c)
+c = lam*f
+p_rad = (1 + refl)*Int/c | on a surface that reflects this fraction | bu kesri yansıtan yüzeyde
+> Em=750 N/C -> Bm=2.5017e-6 T
+> Int=1361 W/m^2, refl=0 -> p_rad=4.5398e-6 Pa
+@ lamp | 34 | Field of a lamp at a distance | Lambanın uzaktaki alanı
+Int = P/(4*pi*r^2)
+Int = Em^2/(2*mu0*c)
+> P=60 W, r=4 m -> Em=14.995 V/m

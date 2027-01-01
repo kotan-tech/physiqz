@@ -121,7 +121,7 @@ def test_setup_from_python():
     assert physiqz.run(source)["b.vy"][-1] == pytest.approx(9.80665 / 2 * 0.5)
     assert physiqz.run(source, m="3 kg")["b.vy"][-1] == pytest.approx(0, abs=1e-12)
     assert "[setup]" in physiqz.template("setup")
-    assert {c["id"] for c in physiqz.cores()} == {"assembly", "mechanics"}
+    assert {c["id"] for c in physiqz.cores()} == {"assembly", "mechanics", "problems"}
     assert any(q["name"] == "tension" for q in physiqz.quantities())
 
 
@@ -141,6 +141,23 @@ def test_studies():
     quiz = {"vary": [{"parameter": "speed", "from": "5 m/s", "to": "9 m/s", "step": "1 m/s"}],
             "ask": [{"quantity": "range"}], "count": 3}
     assert len(physiqz.questions({"model": "projectile", "question": quiz})["exercises"]) == 3
+
+
+def test_textbook_problems():
+    given = {"v0": "20 m/s", "theta0": "30 deg"}
+    p = physiqz.problem("projectile", given, "range")
+    exact = 400 * math.sin(math.radians(60)) / 9.80665
+    assert p["solutions"][0]["answers"][0]["value"] == pytest.approx(exact)
+    assert p["solutions"][0]["steps"][0]["formula"]["latex"]
+    assert physiqz.problem(given={"lam": "300 nm", "phi_w": "2.46 eV"}, find="K_m")["topics"][0]["id"] == "photoelectric"
+    assert physiqz.problem(equations=["F = m*a"], given={"m": 2, "a": 3}, find="F")["solutions"][0]["answers"][0]["si"] == 6
+    assert r"\frac" in physiqz.worked("lens", {"fo": "10 cm", "po": "30 cm"}, "qi", form="latex", language="tr")
+    c = physiqz.curve("projectile", given, "range", "theta0", 0, 90, 91)
+    assert max(c["points"], key=lambda q: q[1][0] if q[1] else 0)[0] == pytest.approx(45)
+    assert len(physiqz.topics()) > 300 and physiqz.topic("lens")["equations"]
+    assert physiqz.practice("lens", 3) == physiqz.practice("lens", 3)
+    with pytest.raises(ValueError, match="one of these would do"):
+        physiqz.problem("projectile", {"v0": "3 m/s"}, "range")
 
 
 def test_command_line():

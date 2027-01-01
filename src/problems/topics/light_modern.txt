@@ -1,0 +1,278 @@
+@ snell | 35 | Refraction (Snell's law) | Kırılma (Snell yasası)
+n1*sin(th1) = n2*sin(th2)
+ni = n2/n1
+> n1=1, th1=30 deg, n2=1.52 -> th2=19.205 deg
+@ medium | 35 | Light in matter | Maddede ışık
+ni = c/speed
+lam2 = lam1/ni | wavelength inside | ortamdaki dalga boyu
+c = lam1*f
+> ni=1.55, lam1=780 nm -> lam2=503.23 nm
+@ critical | 35 | Total reflection | Tam yansıma
+sin(th_c) = n2/n1 | from n1 into the thinner n2 | n1'den daha az yoğun n2'ye
+> n1=1.333, n2=1 -> th_c=48.607 deg
+@ prism | 35 | Prism at least deviation | En küçük sapmada prizma
+ni = sin((apex + dev)/2)/sin(apex/2)
+> apex=60 deg, dev=37.18 deg -> ni=1.5
+@ plate | 35 | Light through a slab, sideways shift | Paralel yüzlü camda ışının kayması
+sin(th1) = ni*sin(th2)
+shift = thick*sin(th1 - th2)/cos(th2)
+> thick=2 cm, th1=30 deg, ni=1.5 -> shift=3.8763 mm
+@ depth | 36 | Apparent depth | Görünür derinlik
+d_app = depth*n2/n1 | seen from n2, object in n1 | n2'den bakış, cisim n1 içinde
+> depth=2 m, n1=1.333, n2=1 -> d_app=1.5004 m
+@ mirror | 36 | Spherical mirror | Küresel ayna
+1/fo = 1/po + 1/qi | concave: f positive, convex: f negative | çukur: f artı, tümsek: f eksi
+fo = Rc/2
+mag = -qi/po | negative: upside down | eksi: ters görüntü
+hi = mag*ho
+> fo=10 cm, po=25 cm -> qi=16.667 cm
+> fo=-10 cm, po=10 cm -> qi=-5 cm
+@ lens | 36 | Thin lens | İnce mercek
+1/fo = 1/po + 1/qi | converging: f positive, diverging: f negative | yakınsak: f artı, ıraksak: f eksi
+mag = -qi/po
+hi = mag*ho
+Pw = 1/fo
+> fo=10 cm, po=30 cm -> qi=15 cm
+> fo=10 cm, mag=-2 -> po=15 cm
+@ lensmaker | 36 | Lens maker's equation | Mercek yapıcı denklemi
+1/fo = (ni - 1)*(1/Rc1 - 1/Rc2)
+> ni=1.5, Rc1=20 cm, Rc2=-20 cm -> fo=20 cm
+@ two_lenses | 36 | Two lenses in a row | Art arda iki mercek
+1/fo1 = 1/po1 + 1/qi1
+po2 = d - qi1 | image 1 is the object of lens 2 | 1. görüntü 2. merceğin cismidir
+1/fo2 = 1/po2 + 1/qi2
+mag1 = -qi1/po1
+mag2 = -qi2/po2
+mag = mag1*mag2
+> fo1=10 cm, fo2=20 cm, d=20 cm, po1=30 cm -> qi2=-6.6667 cm
+@ touching_lenses | 36 | Two thin lenses in contact | Bitişik iki ince mercek
+1/fo = 1/fo1 + 1/fo2
+> fo1=10 cm, fo2=-20 cm -> fo=20 cm
+@ magnifier | 36 | Magnifying glass | Büyüteç
+mag = near/fo | eye relaxed | göz dinlenikken
+mag1 = 1 + near/fo | image at the near point | görüntü yakın noktada
+> fo=10 cm -> mag=2.5
+@ microscope | 36 | Microscope | Mikroskop
+mag = -L*near/(f_ob*f_ey) | L is the length of the tube | L tüpün uzunluğu
+> L=16 cm, f_ob=0.5 cm, f_ey=2 cm -> mag=-400
+@ telescope | 36 | Telescope | Teleskop
+mag = -f_ob/f_ey
+L = f_ob + f_ey
+> f_ob=20 m, f_ey=2.5 cm -> mag=-800
+@ double_slit | 37 | Double slit | Çift yarık
+d_s*sin(theta) = order*lam | bright | aydınlık
+y_s = Ls*tan(theta)
+dy = lam*Ls/d_s | for small angles | küçük açılarda
+> d_s=0.03 mm, Ls=4.8 m, lam=562.5 nm -> dy=0.09 m
+@ thin_film | 37 | Thin film: soap bubble | İnce zar: sabun köpüğü
+2*ni*film = (order + 1/2)*lam | bright; one reflection turns the phase | aydınlık; bir yansıma fazı çevirir
+> ni=1.33, lam=600 nm, order=0 -> film=112.78 nm
+@ coating | 37 | Anti-reflection coating | Yansıma önleyici kaplama
+2*ni*film = (order + 1/2)*lam | dark; both reflections turn the phase | karanlık; iki yansıma da fazı çevirir
+> ni=1.45, lam=550 nm, order=0 -> film=94.828 nm
+@ michelson | 37 | Michelson interferometer | Michelson girişimölçeri
+2*dm = Nf*lam
+> Nf=250, dm=79.1 um -> lam=632.8 nm
+@ single_slit | 38 | Single slit | Tek yarık
+a_s*sin(theta) = order*lam | dark | karanlık
+y_s = Ls*tan(theta)
+width = 2*Ls*lam/a_s | of the middle, for small angles | orta saçak, küçük açılarda
+> a_s=0.3 mm, lam=580 nm, Ls=2 m -> width=7.7333 mm
+@ resolution | 38 | Resolving power | Ayırma gücü
+th_r = 1.22*lam/D
+th_r = y_s/Ls
+> lam=500 nm, D=2 mm -> th_r=3.05e-4 rad
+@ grating | 38 | Diffraction grating | Kırınım ağı
+d_s*sin(theta) = order*lam
+d_s = 1/lines
+> lam=632.8 nm, lines=6000 1/cm, order=1 -> theta=22.311 deg
+@ bragg | 38 | Bragg reflection of X-rays | X ışınlarının Bragg yansıması
+2*d_s*sin(theta) = order*lam
+> d_s=0.281 nm, lam=0.154 nm, order=1 -> theta=15.903 deg
+@ malus | 38 | Light through polarisers | Kutuplayıcıdan geçen ışık
+Int2 = Int1*cos(theta)^2
+> Int1=10 W/m^2, theta=60 deg -> Int2=2.5 W/m^2
+@ brewster | 38 | Brewster's angle | Brewster açısı
+tan(th_B) = n2/n1
+> n1=1, n2=1.5 -> th_B=56.31 deg
+
+@ dilation | 39 | Time dilation and length contraction | Zaman genişlemesi ve boy kısalması
+gr = 1/sqrt(1 - speed^2/c^2)
+t_l = gr*t_p
+L_l = L_p/gr
+> speed=2.848e8 m/s, t_p=3 s -> t_l=9.6068 s
+@ velocity_addition | 39 | Adding velocities | Hızların toplanması
+u_r = (u_p + v)/(1 + u_p*v/c^2)
+> u_p=2.398339664e8 m/s, v=2.248443e8 m/s -> u_r=2.9042e8 m/s
+@ relativistic_energy | 39 | Relativistic energy and momentum | Göreli enerji ve momentum
+gr = 1/sqrt(1 - speed^2/c^2)
+E0 = m*c^2
+E_t = gr*E0
+K_r = E_t - E0
+p_r = gr*m*speed
+E_t^2 = (p_r*c)^2 + E0^2
+> m=9.1093837e-31 kg, speed=2.248443e8 m/s -> p_r=3.0966e-22 kg m/s
+@ light_doppler | 39 | Doppler effect of light | Işıkta Doppler olayı
+f_o = f_s*sqrt((1 + v/c)/(1 - v/c)) | v positive when approaching | v yaklaşırken artı
+> f_s=5e14 Hz, v=-2.99792458e7 m/s -> f_o=4.5227e14 Hz
+@ mass_energy | 39 | Mass and energy | Kütle ve enerji
+E = dm_*c^2
+P = E/t
+> dm_=1 g -> E=8.9876e13 J
+@ wien | 40 | Black body | Kara cisim ışıması
+lam_m = b_W/T
+Int = sigma_SB*T^4
+P = Int*area
+> T=308 K -> lam_m=9.4083 um
+@ photon | 40 | Photon | Foton
+E_ph = h_P*f
+c = lam*f
+p_ph = h_P/lam
+P = N_p*E_ph/t | N photons in the time t | t sürede N foton
+> lam=500 nm -> E_ph=2.4797 eV
+@ photoelectric | 40 | Photoelectric effect | Fotoelektrik olay
+K_m = h_P*f - phi_w
+c = lam*f
+K_m = e*V_stop
+phi_w = h_P*f_c
+lam_c = c/f_c
+> lam=300 nm, phi_w=2.46 eV -> K_m=1.6728 eV
+@ compton | 40 | Compton effect | Compton olayı
+dlam = lambda_C*(1 - cos(th_s))
+lam2 = lam1 + dlam
+K = h_P*c/lam1 - h_P*c/lam2 | goes to the electron | elektrona geçer
+> lam1=0.2 nm, th_s=45 deg -> lam2=0.20071 nm
+@ de_broglie | 40 | Matter waves | Madde dalgaları
+lam = h_P/(m*speed)
+K = 1/2*m*speed^2
+K = q*dV_e | after a voltage | gerilimden sonra
+> m=9.1093837e-31 kg, speed=1e7 m/s -> lam=7.2739e-11 m
+@ uncertainty | 40 | Uncertainty principle | Belirsizlik ilkesi
+dx_q*dp_q = hbar/2 | the least possible | olabilecek en küçük
+dp_q = m*dv
+> m=9.1093837e-31 kg, dv=0.15 m/s -> dx_q=3.859e-4 m
+@ well | 41 | Particle in a box | Kutudaki parçacık
+E_n = nq^2*h_P^2/(8*m*L^2)
+E_ph = (nq2^2 - nq1^2)*h_P^2/(8*m*L^2) | photon between two levels | iki düzey arasındaki foton
+c*h_P = lam*E_ph
+> m=9.1093837e-31 kg, L=0.2 nm, nq=1 -> E_n=9.4008 eV
+@ tunnel | 41 | Tunnelling | Tünelleme
+Ckap = sqrt(2*m*(U_b - E_k))/hbar
+Tr = exp(-2*Ckap*L)
+> m=9.1093837e-31 kg, U_b=40 eV, E_k=30 eV, L=0.1 nm -> Tr=0.039158
+@ quantum_oscillator | 41 | Quantum oscillator | Kuantum harmonik salınıcı
+E_n = (nv + 1/2)*hbar*om
+> nv=0, om=1e14 rad/s -> E_n=0.032911 eV
+@ hydrogen | 42 | Hydrogen atom | Hidrojen atomu
+E_n = -h_P*c*R_H*Zq^2/nq^2
+r_n = a_0*nq^2/Zq
+> Zq=1, nq=2 -> E_n=-3.4014 eV
+@ spectrum | 42 | Lines of hydrogen | Hidrojenin tayf çizgileri
+1/lam = R_H*Zq^2*(1/nq1^2 - 1/nq2^2)
+E_ph = h_P*c/lam
+c = lam*f
+> Zq=1, nq1=2, nq2=3 -> lam=656.11 nm
+@ moseley | 42 | X-ray line of an element | Elementin X ışını çizgisi
+E_ph = h_P*c*R_H*(Zq - 1)^2*(1 - 1/2^2) | K-alpha line | K-alfa çizgisi
+c*h_P = lam*E_ph
+> Zq=42 -> E_ph=17154 eV
+@ xray_limit | 42 | Shortest wavelength of an X-ray tube | X ışını tüpünün en kısa dalga boyu
+e*dV_e = h_P*c/lam
+> dV_e=35 kV -> lam=3.5424e-11 m
+@ rotation_molecule | 43 | Rotating molecule | Dönen molekül
+mu_r = m1*m2/(m1 + m2)
+I = mu_r*d^2
+E_ph = hbar^2/I*Jr | line from J-1 to J | J-1'den J'ye geçiş
+c*h_P = lam*E_ph
+> m1=12 u, m2=15.995 u, d=0.113 nm, Jr=1 -> E_ph=4.7755e-4 eV
+@ vibration_molecule | 43 | Vibrating molecule | Titreşen molekül
+mu_r = m1*m2/(m1 + m2)
+om = sqrt(k/mu_r)
+f = om/(2*pi)
+> m1=12 u, m2=15.995 u, f=6.42e13 Hz -> k=1852.5 N/m
+@ fermi | 43 | Free electrons in a metal | Metalde serbest elektronlar
+EF = h_P^2/(2*m_e)*(3*ne/(8*pi))^(2/3)
+> ne=8.46e28 1/m^3 -> EF=7.0268 eV
+@ diode | 43 | Diode | Diyot
+Ie = Is*(exp(e*dV_e/(k_B*T)) - 1)
+> Is=1 nA, dV_e=0.3 V, T=300 K -> Ie=1.0959e-4 A
+
+@ nucleus | 44 | Size of a nucleus | Çekirdeğin büyüklüğü
+r = r_0*An^(1/3)
+An = Zq + Nn
+> An=208 -> r=7.1099e-15 m
+@ binding | 44 | Binding energy | Bağlanma enerjisi
+Eb = (Zq*m_H + Nn*m_n - Ma)*c^2
+Eba = Eb/An
+An = Zq + Nn
+> Zq=1, Nn=1, Ma=2.01410177784 u -> Eb=2.2246 MeV
+> Zq=26, Nn=30, Ma=55.934936 u -> Eba=8.7903 MeV
+@ decay | 44 | Radioactive decay | Radyoaktif bozunma
+lam_d = ln(2)/T_half
+Nq = Nq0*exp(-lam_d*t)
+Act0 = lam_d*Nq0
+Act = Act0*exp(-lam_d*t)
+> T_half=1600 yr, Nq0=3e16 -> Act0=4.1184e5 Bq
+> T_half=5730 yr, Act0=370 Bq, Act=250 Bq -> t=3240.8 yr
+@ q_value | 44 | Energy of a nuclear reaction | Nükleer tepkimenin enerjisi
+Qn = (Ma1 + Ma2 - Ma3 - Ma4)*c^2 | masses before minus after | önceki eksi sonraki kütleler
+> Ma1=226.02541 u, Ma2=0 u, Ma3=222.017578 u, Ma4=4.002603 u -> Qn=4.8707 MeV
+@ fission | 45 | Energy of nuclear fuel | Nükleer yakıtın enerjisi
+N_p = m/M_mol*N_A
+E = N_p*Qn
+P = E/t
+> m=1 kg, M_mol=235 g/mol, Qn=208 MeV -> E=8.54e13 J
+@ dose | 45 | Radiation dose | Radyasyon dozu
+dose = E/m
+doseq = rbe*dose
+> E=0.02 J, m=70 kg, rbe=10 -> doseq=2.8571e-3 Sv
+@ hubble | 46 | Expanding universe | Genişleyen evren
+v = H0*d
+v = c*zr | for small redshifts | küçük kaymalarda
+> zr=0.01 -> d=1.3215e24 m
+@ black_hole | 46 | Black hole | Kara delik
+r_s = 2*G*M/c^2
+> M=1.989e30 kg -> r_s=2954.1 m
+
+@ random_walk | F | Random walk | Rastgele yürüyüş
+D_rms = L*sqrt(steps)
+> L=1 m, steps=100 -> D_rms=10 m
+@ atmosphere | F | Air thins with height | Havanın yükseklikle seyrelmesi
+pr = pr0*exp(-m0*g*h/(k_B*T)) | Boltzmann's law | Boltzmann yasası
+m0 = M_mol/N_A
+> pr0=101325 Pa, M_mol=28.97 g/mol, T=288.15 K, h=5500 m -> pr=52775 Pa
+@ vapour | F | Vapour pressure and temperature | Buhar basıncı ve sıcaklık
+ln(p_vap2/p_vap1) = LhM/R*(1/T1 - 1/T2) | Clausius-Clapeyron | Clausius-Clapeyron
+> p_vap1=101325 Pa, T1=100 °C, T2=90 °C, LhM=40650 J/mol -> p_vap2=70636 Pa
+@ plasma | F | Plasma frequency | Plazma frekansı
+om0 = sqrt(ne*e^2/(eps0*m_e))
+f = om0/(2*pi)
+> ne=1e12 1/m^3 -> f=8.9787e6 Hz
+@ skin_depth | F | How deep waves enter a metal | Dalgaların metale girme derinliği
+skin = sqrt(2/(mu0*sig_c*om))
+om = 2*pi*f
+> sig_c=5.96e7 S/m, f=50 Hz -> skin=9.2194e-3 m
+@ larmor | F | Radiation of an accelerated charge | İvmelenen yükün ışıması
+P = q^2*a^2/(6*pi*eps0*c^3)
+> q=1.602176634e-19 C, a=1e18 m/s^2 -> P=5.7083e-18 W
+@ waveguide | F | Waveguide | Dalga kılavuzu
+om0 = pi*c/width | slowest wave that passes | geçebilen en düşük frekans
+k_w = sqrt(om^2 - om0^2)/c
+om = 2*pi*f
+> width=2.286 cm, f=10 GHz -> k_w=158.24 rad/m
+@ refraction_atoms | F | Index from polarisable atoms | Kutuplanan atomlardan kırılma indisi
+ni^2 = 1 + n_V*al_p
+> n_V=2.687e25 1/m^3, al_p=2.17e-29 m^3 -> ni=1.0002915
+@ precession_spin | F | Two-state system in a field: spin | Manyetik alanda iki durumlu sistem: spin
+E_ph = 2*mu_B*B | energy between the two states | iki durum arasındaki enerji
+E_ph = h_P*f
+> B=1 T -> f=2.7992e10 Hz
+@ paramagnet | F | Magnetisation of free spins | Serbest spinlerin mıknatıslanması
+frac = tanh(mu_B*B/(k_B*T)) | share of the greatest possible | olabilecek en büyüğünün kesri
+> B=1 T, T=300 K -> frac=2.2391e-3
+@ pipe_flow_time | F | Emptying a tank through a hole | Deponun delikten boşalması
+t = A1/A2*sqrt(2*depth/g) | level sinks from depth to zero | seviye h'den sıfıra iner
+> A1=1 m^2, A2=1e-3 m^2, depth=1 m -> t=451.6 s
+@ governor | F | Centrifugal governor | Merkezkaç düzenleyici
+cos(theta) = g/(w^2*L)
+> w=5 rad/s, L=0.6 m -> theta=49.17 deg

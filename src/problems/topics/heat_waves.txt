@@ -1,0 +1,206 @@
+@ shm | 15 | Body on a spring | Yaya bağlı cisim (basit harmonik hareket)
+om = sqrt(k/m)
+Tp = 2*pi/om
+f = 1/Tp
+v_max = A*om
+a_max = A*om^2
+E = 1/2*k*A^2
+1/2*k*dx^2 + 1/2*m*speed^2 = 1/2*k*A^2 | energy at any place | her konumda enerji
+> m=0.2 kg, k=5 N/m, A=5 cm -> v_max=0.25 m/s
+@ shm_time | 15 | Place of an oscillating body at a time | Titreşen cismin bir andaki konumu
+x = A*cos(om*t + ph)
+v = -A*om*sin(om*t + ph)
+a = -om^2*x
+om = 2*pi/Tp
+> A=4 m, Tp=2 s, ph=0.785398 rad, t=1 s -> x=-2.8284 m
+@ pendulum | 15 | Simple pendulum, small swings | Basit sarkaç, küçük salınımlar
+Tp = 2*pi*sqrt(L/g)
+f = 1/Tp
+> L=1 m -> Tp=2.0064 s
+@ physical_pendulum | 15 | Physical pendulum | Fiziksel sarkaç
+Tp = 2*pi*sqrt(I/(m*g*d)) | d from the pivot to the centre of mass | d: dönme noktasından kütle merkezine
+> I=0.3333333 kg m^2, m=1 kg, d=0.5 m -> Tp=1.6382 s
+@ torsion | 15 | Torsion pendulum | Burulma sarkacı
+Tp = 2*pi*sqrt(I/kappa)
+> I=0.02 kg m^2, kappa=0.5 N m/rad -> Tp=1.2566 s
+@ damped | 15 | Damped oscillation | Sönümlü titreşim
+om0 = sqrt(k/m)
+om = sqrt(om0^2 - (b/(2*m))^2)
+At = A*exp(-b*t/(2*m))
+Qf = m*om0/b
+> m=0.25 kg, k=85 N/m, b=0.07 kg/s, A=12 cm, t=5 s -> At=5.9590 cm
+@ driven | 15 | Driven oscillation | Zorlanmış titreşim
+om0 = sqrt(k/m)
+A = F0/m/sqrt((om^2 - om0^2)^2 + (b*om/m)^2)
+> F0=1 N, m=0.5 kg, k=50 N/m, b=0.5 kg/s, om=10 rad/s -> A=0.2 m
+
+@ wave | 16 | Travelling wave | İlerleyen dalga
+v_w = lam*f
+Tp = 1/f
+k_w = 2*pi/lam
+om = 2*pi*f
+v_max = om*A
+y = A*sin(k_w*x - om*t + ph)
+> lam=40 cm, f=8 Hz -> v_w=3.2 m/s
+@ string_wave | 16 | Wave on a string | Telde dalga
+v_w = sqrt(Ft/mu_l)
+mu_l = m/L
+P = 1/2*mu_l*om^2*A^2*v_w
+om = 2*pi*f
+> m=0.3 kg, L=6 m, Ft=19.6133 N -> v_w=19.806 m/s
+@ sound_air | 17 | Speed of sound in air | Havada ses hızı
+v_w = v_00*sqrt(T/T_0) | T is the absolute temperature | T mutlak sıcaklık
+> T=20 °C -> v_w=343.2 m/s
+@ sound_medium | 17 | Speed of sound in matter | Maddede ses hızı
+v_w = sqrt(B_m/rho)
+> B_m=2.1 GPa, rho=1000 kg/m^3 -> v_w=1449.1 m/s
+@ sound_level | 17 | Sound intensity and level | Ses şiddeti ve düzeyi
+Int = P/(4*pi*r^2) | spreads over a sphere | küre yüzeyine yayılır
+level = 10*log10(Int/I_ref) | in decibels | desibel cinsinden
+> P=80 W, r=3 m -> level=118.49
+@ sound_distance | 17 | Sound at two distances | İki uzaklıkta ses
+Int1/Int2 = r2^2/r1^2
+level1 - level2 = 20*log10(r2/r1)
+> level1=100, r1=10 m, r2=100 m -> level2=80
+@ doppler | 17 | Doppler effect of sound | Seste Doppler olayı
+f_o = f_s*(v_s + v_o)/(v_s - v_src) | negative speeds move apart | uzaklaşırken hızlar eksi
+> f_s=600 Hz, v_src=40 m/s, v_o=0 m/s -> f_o=679.21 Hz
+@ mach | 17 | Shock wave | Şok dalgası
+mach = speed/v_s
+sin(theta) = 1/mach
+> speed=500 m/s -> theta=43.31 deg
+@ string_standing | 18 | Standing waves on a string | Telde duran dalgalar
+f = n_h*v_w/(2*L)
+lam = 2*L/n_h
+v_w = sqrt(Ft/mu_l)
+> L=0.64 m, n_h=1, f=330 Hz -> v_w=422.4 m/s
+@ open_pipe | 18 | Pipe open at both ends | İki ucu açık boru
+f = n_h*v_s/(2*L)
+lam = 2*L/n_h
+> L=1.23 m, n_h=1 -> f=139.43 Hz
+@ closed_pipe | 18 | Pipe closed at one end | Bir ucu kapalı boru
+f = (2*n_h - 1)*v_s/(4*L) | odd harmonics only; n = 1 is the lowest | yalnız tek harmonikler; en pesi n = 1
+> L=1.23 m, n_h=1 -> f=69.715 Hz
+@ beats | 18 | Beats | Vuru
+f_beat = abs(f1 - f2)
+f = (f1 + f2)/2 | the pitch heard | duyulan ses
+> f1=440 Hz, f2=442 Hz -> f_beat=2 Hz
+@ two_sources | 18 | Interference of two sources | İki kaynağın girişimi
+path = abs(r1 - r2)
+path = order*lam | louder; whole order | güçlenir; tam mertebe
+v_s = lam*f
+> r1=8.21 m, r2=8.08 m, order=1 -> f=2638.5 Hz
+
+@ thermometer | 19 | Temperature scales | Sıcaklık ölçekleri
+t_F = 9/5*t_C + 32
+> t_C=25 -> t_F=77
+@ expansion | 19 | Thermal expansion | Isıl genleşme
+dL = al*L0*dT
+dV = bt*V0*dT
+> al=11e-6 1/K, L0=30 m, dT=40 K -> dL=13.2 mm
+@ thermal_stress | 19 | Stress of a bar that cannot expand | Genleşemeyen çubuktaki gerilme
+stress = Y*al*dT
+F = stress*area
+> Y=200 GPa, al=11e-6 1/K, dT=40 K -> stress=88 MPa
+@ ideal_gas | 19 | Ideal gas | İdeal gaz
+pr*V = n_mol*R*T
+pr*V = N_p*k_B*T
+m = n_mol*M_mol
+rho = pr*M_mol/(R*T)
+> n_mol=1 mol, T=273.15 K, pr=101325 Pa -> V=0.022414 m^3
+@ gas_change | 19 | Change of a fixed amount of gas | Sabit miktarda gazın değişimi
+pr1*V1/T1 = pr2*V2/T2
+> pr1=125 kPa, V1=8 L, T1=295 K, pr2=200 kPa, V2=8 L -> T2=472 K
+@ heating | 20 | Heating a body | Bir cismi ısıtma
+Q = m*c_sp*dT
+dT = T2 - T1
+P = Q/t
+> m=0.5 kg, c_sp=4186 J/(kg K), dT=80 K -> Q=167440 J
+@ mixing | 20 | Mixing two bodies | İki cismi karıştırma (kalorimetre)
+m1*c1*(T1 - Tf) = m2*c2*(Tf - T2) | heat given = heat taken | verilen ısı = alınan ısı
+> m1=0.05 kg, T1=200 °C, m2=0.4 kg, c2=4186 J/(kg K), T2=20 °C, Tf=22.4 °C -> c1=452.54 J/(kg K)
+@ latent | 20 | Melting and boiling | Erime ve kaynama
+Q = m*Lh
+P = Q/t
+> m=1 kg, Lh=3.33e5 J/kg -> Q=333000 J
+@ warm_and_change | 20 | Heating and then changing state | Isıtma ve hal değiştirme
+Q1 = m*c_sp*(T2 - T1) | up to the melting or boiling point | erime ya da kaynama noktasına kadar
+Q2 = m*Lh | change of state | hal değişimi
+Q = Q1 + Q2
+> m=0.1 kg, c_sp=2090 J/(kg K), T1=-30 °C, T2=0 °C, Lh=3.33e5 J/kg -> Q=39570 J
+@ conduction | 20 | Heat conduction | Isı iletimi
+P = k_th*area*(T_h - T_c)/L
+Q = P*t
+> k_th=0.8 W/(m K), area=3 m^2, L=6 mm, T_h=20 °C, T_c=5 °C -> P=6000 W
+@ conduction_two | 20 | Heat through two layers | İki katmandan ısı iletimi
+P = area*(T_h - T_c)/(L1/k1 + L2/k2)
+P = k1*area*(T_h - Tm)/L1
+> area=10 m^2, T_h=20 °C, T_c=0 °C, L1=0.1 m, k1=0.5 W/(m K), L2=0.05 m, k2=0.05 W/(m K) -> P=166.67 W
+@ radiation | 20 | Heat radiation | Isı ışıması
+P = emis*sigma_SB*area*(T_h^4 - T_c^4) | body and surroundings | cisim ve çevresi
+> emis=0.9, area=1.5 m^2, T_h=35 °C, T_c=20 °C -> P=124.90 W
+@ star | 20 | Power of a star | Yıldızın gücü
+P = sigma_SB*4*pi*r^2*T^4
+Int = P/(4*pi*d^2) | at distance d | d uzaklığında
+lam_m = b_W/T
+> r=6.957e8 m, T=5772 K, d=1.496e11 m -> Int=1361 W/m^2
+@ first_law | 20 | First law of thermodynamics | Termodinamiğin birinci yasası
+dU = Q - W_by
+W_by = pr*(V2 - V1) | at constant pressure | sabit basınçta
+> Q=500 J, W_by=200 J -> dU=300 J
+@ isothermal | 20 | Isothermal process | Eş sıcaklıklı (izotermal) süreç
+W_by = n_mol*R*T*ln(V2/V1)
+Q = W_by
+pr1*V1 = pr2*V2
+> n_mol=1 mol, T=0 °C, V1=3 L, V2=10 L -> W_by=2734.3 J
+@ gas_heat | 21 | Heating an ideal gas | İdeal gazı ısıtma
+Cv = dof/2*R
+Cp = Cv + R
+gam = Cp/Cv
+dU = n_mol*Cv*dT
+Q_h = n_mol*Cp*dT | heat at constant pressure | sabit basınçtaki ısı
+> dof=3, n_mol=3 mol, dT=200 K -> dU=7483 J
+@ adiabatic | 21 | Adiabatic process | Adyabatik süreç
+pr2/pr1 = (V1/V2)^gam
+T2/T1 = (V1/V2)^(gam - 1)
+W_by = (pr1*V1 - pr2*V2)/(gam - 1)
+gam = 1 + 2/dof
+> gam=1.4, pr1=1 atm, V1=800 cm^3, V2=60 cm^3, T1=20 °C -> T2=826.3 K
+@ molecules | 21 | Speed of gas molecules | Gaz moleküllerinin hızı
+v_rms = sqrt(3*R*T/M_mol)
+K_av = 3/2*k_B*T
+m0 = M_mol/N_A
+> M_mol=28.02 g/mol, T=300 K -> v_rms=516.78 m/s
+@ free_path | 21 | Mean free path | Ortalama serbest yol
+mfp = 1/(sqrt(2)*pi*d_m^2*n_V)
+n_V = pr/(k_B*T)
+> d_m=0.2 nm, pr=101325 Pa, T=293.15 K -> mfp=2.2475e-7 m
+@ engine | 22 | Heat engine | Isı makinesi
+W = Q_h - Q_c
+eff = W/Q_h
+eff_C = 1 - T_c/T_h | Carnot, the best possible | Carnot, olabilecek en iyi
+P = W/t
+> Q_h=2000 J, Q_c=1500 J -> eff=25 %
+> T_h=500 K, T_c=300 K -> eff_C=40 %
+@ refrigerator | 22 | Refrigerator | Buzdolabı
+Q_h = Q_c + W
+cop = Q_c/W
+> cop=5, W=100 J -> Q_h=600 J
+@ heat_pump | 22 | Heat pump | Isı pompası
+Q_h = Q_c + W
+cop = Q_h/W
+> cop=4, W=1000 J -> Q_c=3000 J
+@ otto | 22 | Petrol engine (Otto cycle) | Benzinli motor (Otto çevrimi)
+eff = 1 - (V2/V1)^(gam - 1)
+> V1=800 cm^3, V2=100 cm^3, gam=1.4 -> eff=56.472 %
+@ entropy | 22 | Entropy of a change of state | Hal değişiminde entropi
+Q = m*Lh
+dS = Q/T
+> m=0.3 kg, Lh=3.33e5 J/kg, T=273.15 K -> dS=365.73 J/K
+@ entropy_heating | 22 | Entropy when heating | Isıtmada entropi
+dS = m*c_sp*ln(T2/T1)
+> m=1 kg, c_sp=4186 J/(kg K), T1=0 °C, T2=100 °C -> dS=1305.9 J/K
+@ entropy_gas | 22 | Entropy of an ideal gas | İdeal gazın entropisi
+dS = n_mol*Cv*ln(T2/T1) + n_mol*R*ln(V2/V1)
+Cv = dof/2*R
+> n_mol=1 mol, dof=3, T1=300 K, T2=300 K, V1=1 L, V2=4 L -> dS=11.526 J/K

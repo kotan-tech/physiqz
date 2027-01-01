@@ -138,6 +138,53 @@ pub fn to_toml(text: &str) -> Result<String> {
     load(text)?.0.to_toml()
 }
 
+/// Topics of textbook problems, all or those that fit the words.
+#[cfg(feature = "problems")]
+pub fn topics(words: &str) -> Value {
+    crate::problems::topics(words)
+}
+
+/// One topic: equations, quantities, examples. Several are joined with `+`.
+#[cfg(feature = "problems")]
+pub fn topic(id: &str) -> Result<Value> {
+    crate::problems::topic(id)
+}
+
+/// Solve a textbook problem: {"topic", "given", "find", "equations"}.
+#[cfg(feature = "problems")]
+pub fn problem(text: &str) -> Result<Value> {
+    let mut out = json!({"physiqz": VERSION});
+    if let (Value::Object(out), Value::Object(result)) = (&mut out, crate::problems::solve(text)?) {
+        out.extend(result);
+    }
+    Ok(out)
+}
+
+/// A solved problem written out: as `text`, `markdown` or `latex`, in `en` or `tr`.
+#[cfg(feature = "problems")]
+pub fn worked(text: &str, form: &str, language: &str) -> Result<String> {
+    use crate::problems::report::{render, Form, Language};
+    let form = match form {
+        "text" => Form::Text,
+        "markdown" => Form::Markdown,
+        "latex" => Form::Latex,
+        _ => return crate::core::error::err(format!("unknown form '{form}'; there are text, markdown and latex")),
+    };
+    Ok(render(&crate::problems::solve(text)?, form, Language::new(language)?, true))
+}
+
+/// The answer of a problem as a curve over one of its givens.
+#[cfg(feature = "problems")]
+pub fn curve(text: &str, name: &str, from: f64, to: f64, points: usize) -> Result<Value> {
+    crate::problems::vary(text, name, from, to, points)
+}
+
+/// An exercise with its solution; the same seed gives the same numbers.
+#[cfg(feature = "problems")]
+pub fn practice(topic: &str, seed: u64) -> Result<Value> {
+    crate::problems::practice(topic, seed)
+}
+
 pub fn validate() -> Result<Value> {
     value(crate::validate()?)
 }

@@ -6,6 +6,7 @@
 //! * Cores: one module each, now [`assembly`] and the single problems in [`mechanics`]. A core
 //!   depends on `core` only, never on another one. Each law of nature belongs to one of them; what
 //!   they exchange goes through `core::ports` in the units and signs of `core::quantities`.
+//! * [`problems`]: formulas of every branch as data, and a solver that shows each step.
 //! * `overlap`: problems that several cores can solve, to hold them against each other.
 //! * [`api`]: JSON in, JSON out. Every front end (CLI, Python, web, phone) goes through it.
 
@@ -19,6 +20,8 @@ pub mod core;
 pub mod mechanics;
 #[cfg(all(feature = "assembly", feature = "mechanics"))]
 mod overlap;
+#[cfg(feature = "problems")]
+pub mod problems;
 
 use crate::core::error::{hint, Error, Result};
 use crate::core::model::Model;
@@ -53,6 +56,8 @@ pub fn cores() -> Vec<CoreInfo> {
         mechanics::CORE,
         #[cfg(feature = "assembly")]
         assembly::CORE,
+        #[cfg(feature = "problems")]
+        problems::CORE,
     ]
 }
 

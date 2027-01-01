@@ -173,6 +173,18 @@ export class Engine {
   lyapunov(source: Source, parameters?: Parameters): any;
   /** Exercises with answers from a scenario with a `question` section. */
   questions(source: Source, parameters?: Parameters): any;
+  /** Topics of textbook problems, all or those with the words in their name or quantities. */
+  topics(words?: string): { id: string; title: Names; part: number; chapter: Names }[];
+  /** Equations, quantities and examples of a topic. */
+  topic(name: string): any;
+  /** Solve a textbook problem with every step and every solution. */
+  problem(ask: Ask): Solved;
+  /** The solution written out. */
+  worked(ask: Ask & { form?: "text" | "markdown" | "latex"; language?: "en" | "tr" }): string;
+  /** The answers while one given goes from `from` to `to`, in its usual unit. */
+  curve(ask: Ask & { over: string; from: number; to: number; points?: number }): { x: any; y: any; points: [number, number[]][] };
+  /** An exercise with its solution; the same seed gives the same numbers. */
+  practice(topic: string, seed?: number): any;
   /** The scenario as the text of a TOML file. */
   toToml(source: Source, parameters?: Parameters): string;
   /** Check a scenario without running it and return its normal form. */
@@ -187,6 +199,30 @@ export class Engine {
   quantities(): QuantityInfo[];
   constants(): Record<string, Constant>;
   convert(quantity: string, unit: string): number;
+}
+
+export interface Names { en: string; tr: string }
+
+export interface Ask {
+  /** A topic, several joined with `+`, or nothing to look for one that fits. */
+  topic?: string;
+  given?: Record<string, Quantity>;
+  find: string | string[];
+  /** Your own equations, such as "F = m*a". */
+  equations?: string[];
+}
+
+export interface Value { key: string; symbol: string; name: Names; unit: string; value: number; si: number; text: string; also: string | null }
+
+export interface Solved {
+  topics: { id: string; title: Names }[];
+  given: Value[];
+  assumed: Value[];
+  dropped: Value[];
+  unused: string[];
+  solutions: { answers: Value[]; steps: any[] }[];
+  conflicts: { equation: any; relative: number }[];
+  others?: { id: string; title: Names }[];
 }
 
 /**

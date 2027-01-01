@@ -1,0 +1,511 @@
+@ density | 1 | Density and volume | Yoğunluk ve hacim
+rho = m/V
+> m=2.7 kg, V=1000 cm^3 -> rho=2700 kg/m^3
+@ sphere | 1 | Solid ball | Dolu küre
+V = 4/3*pi*r^3 | volume of a ball | kürenin hacmi
+area = 4*pi*r^2 | surface of a ball | kürenin yüzeyi
+rho = m/V
+> r=6.371e6 m, m=5.972e24 kg -> rho=5513 kg/m^3
+@ cylinder | 1 | Cylinder | Silindir
+V = pi*r^2*L | volume of a cylinder | silindirin hacmi
+area = pi*r^2 | area of the end | taban alanı
+rho = m/V
+> r=2 cm, L=10 cm, rho=7850 kg/m^3 -> m=0.98646 kg
+
+@ uniform | 2 | Constant velocity | Sabit hızlı hareket
+x = v*t
+> x=150 km, v=60 km/h -> t=2.5 h
+@ average | 2 | Average velocity over two parts | İki bölümlü yolda ortalama hız
+x1 = v1*t1
+x2 = v2*t2
+v_mean = (x1 + x2)/(t1 + t2) | whole path over whole time | toplam yol bölü toplam süre
+> x1=60 km, v1=30 km/h, x2=60 km, v2=60 km/h -> v_mean=40 km/h
+@ acceleration | 2 | Constant acceleration | Sabit ivmeli hareket
+v = v0 + a*t | velocity grows evenly | hız düzgün artar
+x = v0*t + 1/2*a*t^2 | displacement | yer değiştirme
+v^2 = v0^2 + 2*a*x | without the time | zamansız denklem
+x = (v0 + v)/2*t | mean of the two velocities | iki hızın ortalaması
+> v0=0 m/s, a=3 m/s^2, t=5 s -> x=37.5 m
+> v0=25 m/s, v=0 m/s, x=62.5 m -> a=-5 m/s^2
+@ free_fall | 2 | Free fall and vertical throw | Serbest düşme ve düşey atış
+v = v0 - g*t | up is positive | yukarı yön artı
+h = v0*t - 1/2*g*t^2 | height above the start | başlangıçtan yükseklik
+v^2 = v0^2 - 2*g*h | without the time | zamansız denklem
+h_max = v0^2/(2*g) | at the top v = 0 | tepede v = 0
+t_up = v0/g
+> v0=20 m/s -> h_max=20.394 m
+> v0=0 m/s, h=-45 m -> t=3.0294 s
+@ stopping | 2 | Stopping distance with reaction time | Tepki süreli durma mesafesi
+x1 = v0*t_r | before braking | frenden önce
+v0^2 = 2*a*x2 | while braking; a is the size of the deceleration | frenlerken; a yavaşlamanın büyüklüğü
+d_stop = x1 + x2
+t = t_r + v0/a
+> v0=72 km/h, t_r=0.8 s, a=6 m/s^2 -> d_stop=49.333 m
+@ chase | 2 | One body catches another | Bir cismin diğerini yakalaması
+x1 = v1*t + 1/2*a1*t^2 | the one behind | arkadan gelen
+x2 = d0 + v2*t + 1/2*a2*t^2 | the one ahead, by d0 | d0 kadar öndeki
+x1 = x2 | they meet | buluşurlar
+> v1=0 m/s, a1=3 m/s^2, v2=45 m/s, a2=0 m/s^2, d0=45 m -> t=30.969 s
+@ meeting | 2 | Two bodies move towards each other | Birbirine doğru gelen iki cisim
+d0 = v1*t + v2*t
+x1 = v1*t
+x2 = v2*t
+> d0=300 km, v1=70 km/h, v2=80 km/h -> t=2 h
+
+@ vector | 3 | Components of a vector | Bir vektörün bileşenleri
+Ax = Av*cos(alpha_A)
+Ay = Av*sin(alpha_A)
+Av = sqrt(Ax^2 + Ay^2)
+> Av=5, alpha_A=53.1301 deg -> Ax=3
+> Ax=-3, Ay=4 -> alpha_A=126.87 deg
+@ vector_sum | 3 | Sum of two vectors | İki vektörün toplamı
+Ax = Av*cos(alpha_A)
+Ay = Av*sin(alpha_A)
+Bx = Bv*cos(alpha_B)
+By = Bv*sin(alpha_B)
+Cx = Ax + Bx
+Cy = Ay + By
+Cm = sqrt(Cx^2 + Cy^2)
+Cx = Cm*cos(alpha_C)
+Cy = Cm*sin(alpha_C)
+> Av=20, alpha_A=90 deg, Bv=35, alpha_B=150 deg -> Cm=48.218
+@ dot_product | 3 | Scalar product and angle between vectors | Skaler çarpım ve iki vektör arasındaki açı
+dot = Ax*Bx + Ay*By + Az*Bz
+Av = sqrt(Ax^2 + Ay^2 + Az^2)
+Bv = sqrt(Bx^2 + By^2 + Bz^2)
+dot = Av*Bv*cos(theta_AB)
+> Ax=2, Ay=3, Az=0, Bx=-1, By=2, Bz=0 -> theta_AB=60.255 deg
+@ cross_product | 3 | Vector product | Vektörel çarpım
+Cx = Ay*Bz - Az*By
+Cy = Az*Bx - Ax*Bz
+Cz = Ax*By - Ay*Bx
+Cm = sqrt(Cx^2 + Cy^2 + Cz^2)
+> Ax=2, Ay=3, Az=0, Bx=-1, By=2, Bz=0 -> Cz=7
+@ resultant | 3 | Two forces at an angle | Açı yapan iki kuvvetin bileşkesi
+F_net = sqrt(F1^2 + F2^2 + 2*F1*F2*cos(theta1)) | law of cosines | kosinüs teoremi
+> F1=3 N, F2=4 N, theta1=90 deg -> F_net=5 N
+
+@ projectile | 4 | Projectile that lands at the same height | Eğik atış, aynı seviyeye düşen
+v0x = v0*cos(theta0)
+v0y = v0*sin(theta0)
+h_max = v0y^2/(2*g)
+t = 2*v0y/g | time of flight | uçuş süresi
+range = v0x*t
+range = v0^2*sin(2*theta0)/g
+> v0=20 m/s, theta0=30 deg -> range=35.322 m
+> v0=20 m/s, range=30 m -> theta0=23.675 deg
+@ projectile_height | 4 | Projectile from a height | Yüksekten atış
+v0x = v0*cos(theta0)
+v0y = v0*sin(theta0)
+h = H + v0y*t - 1/2*g*t^2 | height above the ground | yerden yükseklik
+x = v0x*t
+vx = v0x
+vy = v0y - g*t
+speed = sqrt(vx^2 + vy^2)
+h_max = H + v0y^2/(2*g)
+> H=45 m, v0=20 m/s, theta0=30 deg, h=0 m -> t=4.2169 s
+> H=20 m, v0=10 m/s, theta0=0 deg, h=0 m -> x=20.196 m
+@ circular | 4 | Uniform circular motion | Düzgün çembersel hareket
+a_c = speed^2/r
+speed = 2*pi*r/Tp
+f = 1/Tp
+w = 2*pi/Tp
+speed = w*r
+> r=1.496e11 m, Tp=365.25 d -> a_c=5.9305e-3 m/s^2
+@ curved | 4 | Radial and tangential acceleration | Merkezcil ve teğetsel ivme
+a_c = speed^2/r
+a_tot = sqrt(a_c^2 + a_t^2)
+> speed=6 m/s, r=500 m, a_t=0.3 m/s^2 -> a_tot=0.30852 m/s^2
+@ river | 4 | Boat across a river, heading straight across | Nehri dik doğrultuda geçen kayık
+v_ground = sqrt(v_boat^2 + v_river^2)
+t = width/v_boat
+drift = v_river*t
+tan(theta) = v_river/v_boat | angle to the straight way across | karşıya dik doğrultuyla açı
+> v_boat=10 km/h, v_river=5 km/h, width=3 km -> v_ground=11.18 km/h
+@ river_straight | 4 | Boat that lands exactly opposite | Tam karşıya çıkan kayık
+sin(theta) = v_river/v_boat | angle upstream | akıntıya karşı açı
+v_ground = v_boat*cos(theta)
+t = width/v_ground
+> v_boat=10 km/h, v_river=5 km/h, width=3 km -> theta=30 deg
+
+@ newton | 5 | Newton's second law | Newton'un ikinci yasası
+F_net = m*a
+w_g = m*g
+v = v0 + a*t
+x = v0*t + 1/2*a*t^2
+> m=1000 kg, a=2 m/s^2 -> F_net=2000 N
+@ lift | 5 | Apparent weight in a lift | Asansörde görünür ağırlık
+N - m*g = m*a | the scale pushes up with N; up is positive | tartı N ile yukarı iter; yukarı artı
+w_g = m*g
+> m=70 kg, a=2 m/s^2 -> N=826.47 N
+@ incline | 5 | Slope with friction, sliding down | Sürtünmeli eğik düzlem, aşağı kayma
+N = m*g*cos(theta)
+Ff = mu_k*N
+m*g*sin(theta) - Ff = m*a | along the slope | eğik düzlem boyunca
+a = g*(sin(theta) - mu_k*cos(theta)) | the mass drops out | kütle sadeleşir
+v^2 = v0^2 + 2*a*d
+d = v0*t + 1/2*a*t^2
++ v, v0
+> m=5 kg, theta=30 deg, mu_k=0.2 -> a=3.2048 m/s^2
+> theta=30 deg, mu_k=0, v0=0 m/s, d=4 m -> v=6.2631 m/s
+@ incline_up | 5 | Body pushed up a slope | Eğik düzlemde yukarı çekilen cisim
+N = m*g*cos(theta)
+Ff = mu_k*N
+F - m*g*sin(theta) - Ff = m*a | F acts along the slope | F eğik düzlem boyunca
+> m=10 kg, theta=20 deg, mu_k=0.3, a=0 m/s^2 -> F=61.185 N
+@ static_slope | 5 | Slope at which a body begins to slide | Cismin kaymaya başladığı eğim
+mu_s = tan(theta)
+> theta=21 deg -> mu_s=0.38386
+@ friction_level | 5 | Pull at an angle on a level floor | Yatay zeminde açılı çekme
+N + F*sin(theta) = m*g | up and down | düşey denge
+Ff = mu_k*N
+F*cos(theta) - Ff = m*a | along the floor | zemin boyunca
+> m=20 kg, F=80 N, theta=30 deg, mu_k=0.2 -> a=1.9028 m/s^2
+@ static_friction | 5 | Greatest force before sliding | Kaymadan uygulanabilen en büyük kuvvet
+N = m*g
+Fs_max = mu_s*N
+Ff = mu_k*N | once it slides | kayınca
+> m=25 kg, mu_s=0.3 -> Fs_max=73.55 N
+@ atwood | 5 | Two weights over a pulley (Atwood) | Makarada iki ağırlık (Atwood)
+m1*g - Ft = m1*a | m1 goes down | m1 iner
+Ft - m2*g = m2*a | m2 goes up | m2 çıkar
+a = (m1 - m2)*g/(m1 + m2)
+v^2 = 2*a*d
+d = 1/2*a*t^2
+> m1=3 kg, m2=2 kg -> a=1.9613 m/s^2
+@ table_pulley | 5 | Block on a table and a hanging weight | Masadaki blok ve asılı ağırlık
+m2*g - Ft = m2*a | hanging weight | asılı ağırlık
+Ft - Ff = m1*a | block on the table | masadaki blok
+Ff = mu_k*m1*g
+> m1=4 kg, m2=6 kg, mu_k=0.1 -> a=5.4917 m/s^2
+@ slope_pulley | 5 | Block on a slope and a hanging weight | Eğik düzlemdeki blok ve asılı ağırlık
+m2*g - Ft = m2*a | hanging weight goes down | asılı ağırlık iner
+Ft - m1*g*sin(theta) - Ff = m1*a | block goes up | blok yukarı çıkar
+Ff = mu_k*N
+N = m1*g*cos(theta)
+> m1=3 kg, m2=4 kg, theta=30 deg, mu_k=0.1 -> a=3.1383 m/s^2
+@ two_blocks | 5 | Two blocks pushed together | Birlikte itilen iki blok
+F = (m1 + m2)*a
+P12 = m2*a | force on the second block | ikinci bloğa etkiyen kuvvet
+> m1=4 kg, m2=3 kg, F=9 N -> P12=3.8571 N
+@ three_blocks | 5 | Three blocks in a row on ropes | İplerle çekilen üç blok
+F = (m1 + m2 + m3)*a
+Ft1 = (m2 + m3)*a | between 1 and 2 | 1 ile 2 arasında
+Ft2 = m3*a | between 2 and 3 | 2 ile 3 arasında
+> m1=3 kg, m2=2 kg, m3=1 kg, F=12 N -> Ft1=6 N
+@ two_ropes | 5 | Load hanging from two ropes | İki iple asılı yük
+Ft1*cos(theta1) = Ft2*cos(theta2) | sideways; angles from the horizontal | yatay denge; açılar yataydan
+Ft1*sin(theta1) + Ft2*sin(theta2) = m*g | up and down | düşey denge
+> m=10 kg, theta1=37 deg, theta2=53 deg -> Ft1=59.018 N
+
+@ conical | 6 | Conical pendulum | Konik sarkaç
+speed^2 = g*L*sin(theta)*tan(theta) | from the lines below; the mass drops out | alttakilerden; kütle sadeleşir
+Ft*cos(theta) = m*g
+Ft*sin(theta) = m*speed^2/r
+r = L*sin(theta)
+speed = 2*pi*r/Tp
+> L=1 m, theta=30 deg, m=0.5 kg -> speed=1.6825 m/s
+@ flat_curve | 6 | Car on a flat curve | Düz virajda araba
+mu_s*m*g = m*v_max^2/r | friction turns the car | arabayı sürtünme döndürür
+v_max = sqrt(mu_s*g*r)
+> mu_s=0.5, r=35 m -> v_max=13.1 m/s
+@ banked | 6 | Banked curve without friction | Eğimli viraj, sürtünmesiz
+tan(theta) = speed^2/(r*g)
+N*cos(theta) = m*g
+> speed=13.4 m/s, r=35 m -> theta=27.614 deg
+@ loop | 6 | Vertical circle | Düşey çember
+N + m*g = m*v1^2/r | at the top, track above | tepede, ray üstte
+N2 - m*g = m*v2^2/r | at the bottom | altta
+1/2*m*v2^2 = 1/2*m*v1^2 + 2*m*g*r | energy | enerji
+v_min = sqrt(g*r) | slowest speed at the top | tepedeki en küçük hız
+> r=10 m -> v_min=9.9029 m/s
+> r=10 m, m=60 kg, v1=12 m/s -> N2=3806.0 N
+@ string_circle | 6 | Body on a string in a level circle | İple yatay çemberde dönen cisim
+Ft = m*speed^2/r
+speed = 2*pi*r/Tp
+> m=0.5 kg, r=1.5 m, Ft=50 N -> speed=12.247 m/s
+@ drag_linear | 6 | Falling with resistance proportional to speed | Hızla orantılı dirençle düşme
+v_T = m*g/b
+tau_d = m/b
+speed = v_T*(1 - exp(-t/tau_d))
+> m=2 g, v_T=5 cm/s -> tau_d=5.0986 ms
+@ drag_square | 6 | Terminal speed in air | Havada limit hız
+m*g = 1/2*C_D*rho*area*v_T^2
+> m=75 kg, C_D=1, rho=1.2 kg/m^3, area=0.7 m^2 -> v_T=41.846 m/s
+
+@ work | 7 | Work of a constant force | Sabit kuvvetin işi
+W = F*d*cos(theta1)
+P = W/t
+> F=50 N, d=3 m, theta1=30 deg -> W=129.9 J
+@ spring_work | 7 | Spring: force and work | Yay: kuvvet ve iş
+F_s = k*dx | Hooke's law | Hooke yasası
+U_s = 1/2*k*dx^2
+> F_s=5.4 N, dx=2 cm -> k=270 N/m
+> k=500 N/m, dx=3 cm -> U_s=0.225 J
+@ work_energy | 7 | Work and kinetic energy | İş ve kinetik enerji
+K1 = 1/2*m*v0^2
+K2 = 1/2*m*v^2
+W = K2 - K1 | work-energy theorem | iş-enerji teoremi
+W = F_net*x
++ v, v0
+> m=6 kg, F_net=12 N, x=3 m, v0=0 m/s -> v=3.4641 m/s
+@ potential | 7 | Potential energy | Potansiyel enerji
+U_g = m*g*h
+K = 1/2*m*speed^2
+E = K + U_g
+> m=2 kg, h=5 m -> U_g=98.067 J
+@ energy | 8 | Conservation of energy | Enerjinin korunumu
+1/2*m*v1^2 + m*g*h1 + 1/2*k*dx1^2 = 1/2*m*v2^2 + m*g*h2 + 1/2*k*dx2^2 + W_f | before and after; W_f is lost to friction | önce ve sonra; W_f sürtünmeye gider
++ v1, v2
+> m=3 kg, v1=0 m/s, h1=2 m, h2=0 m, k=0 N/m, dx1=0 m, dx2=0 m, W_f=10 J -> v2=5.7061 m/s
+@ energy_simple | 8 | Falling or sliding without friction | Sürtünmesiz düşme ya da kayma
+1/2*v2^2 = 1/2*v1^2 + g*(h1 - h2) | the mass drops out | kütle sadeleşir
++ v1, v2
+> v1=0 m/s, h1=10 m, h2=0 m -> v2=14.004 m/s
+@ friction_path | 8 | Sliding to rest on a rough floor | Pürüzlü zeminde kayarak durma
+Ff = mu_k*m*g
+W_f = Ff*d
+1/2*m*v0^2 = W_f
+v0^2 = 2*mu_k*g*d
+> v0=8 m/s, mu_k=0.25 -> d=13.052 m
+@ spring_launch | 8 | Spring launcher | Yaylı fırlatıcı
+1/2*k*dx^2 = 1/2*m*v0^2 | the spring gives its energy | yay enerjisini verir
+1/2*k*dx^2 = m*g*h_max | straight up | dik yukarı
++ v0
+> m=35 g, dx=0.12 m, k=958 N/m -> h_max=20.096 m
+@ power | 8 | Power and efficiency | Güç ve verim
+P = W/t
+P = F*speed
+E = eff*E_in
+eff = W/E_in
+> P=40 kW, speed=20 m/s -> F=2000 N
+@ hoist_power | 8 | Power to lift a load | Yükü kaldırma gücü
+P = (m*g + Ff)*speed
+> m=1800 kg, Ff=4000 N, speed=3 m/s -> P=64956 W
+
+@ impulse | 9 | Impulse and momentum | İtme ve momentum
+J_i = F_mean*dt
+J_i = m*v2 - m*v1
+p = m*v2
+> m=1500 kg, v1=-15 m/s, v2=2.6 m/s, dt=0.15 s -> F_mean=1.76e5 N
+@ sticking | 9 | Perfectly inelastic collision | Tam esnek olmayan çarpışma
+m1*v1i + m2*v2i = (m1 + m2)*v_f | momentum stays | momentum korunur
+K_lost = 1/2*m1*v1i^2 + 1/2*m2*v2i^2 - 1/2*(m1 + m2)*v_f^2
+> m1=1800 kg, v1i=0 m/s, m2=900 kg, v2i=20 m/s -> v_f=6.6667 m/s
+@ elastic | 9 | Elastic collision in a line | Bir doğru üzerinde esnek çarpışma
+m1*v1i + m2*v2i = m1*v1f + m2*v2f | momentum stays | momentum korunur
+v1i - v2i = v2f - v1f | relative velocity turns round | bağıl hız yön değiştirir
+v1f = ((m1 - m2)*v1i + 2*m2*v2i)/(m1 + m2)
+v2f = ((m2 - m1)*v2i + 2*m1*v1i)/(m1 + m2)
+> m1=1.6 kg, v1i=4 m/s, m2=2.1 kg, v2i=-2.5 m/s -> v1f=-3.3784 m/s
+@ restitution | 9 | Collision with a coefficient of restitution | Geri tepme katsayılı çarpışma
+m1*v1i + m2*v2i = m1*v1f + m2*v2f
+v2f - v1f = e_r*(v1i - v2i)
+K_lost = 1/2*m1*v1i^2 + 1/2*m2*v2i^2 - 1/2*m1*v1f^2 - 1/2*m2*v2f^2
+> m1=2 kg, v1i=5 m/s, m2=3 kg, v2i=0 m/s, e_r=0.5 -> v2f=3 m/s
+@ bounce | 9 | Ball that bounces off the floor | Yerden sıçrayan top
+e_r = sqrt(h2/h1)
+v1 = sqrt(2*g*h1)
+v2 = e_r*v1
+> h1=1.5 m, h2=0.96 m -> e_r=0.8
+@ ballistic | 9 | Ballistic pendulum | Balistik sarkaç
+m1*v1i = (m1 + m2)*v_f | the bullet sticks | mermi saplanır
+1/2*v_f^2 = g*h | then energy stays | sonra enerji korunur
++ v1i, v_f
+> m1=5 g, m2=1 kg, h=5 cm -> v1i=199.05 m/s
+@ recoil | 9 | Recoil | Geri tepme
+m1*v1 = -m2*v2 | at rest before | önce durgun
+K = 1/2*m1*v1^2 + 1/2*m2*v2^2
+> m1=60 kg, m2=0.5 kg, v2=50 m/s -> v1=-0.41667 m/s
+@ collision_2d | 9 | Right-angled collision, sticking | Dik açıyla çarpışıp kenetlenme
+m1*v1i = (m1 + m2)*v_f*cos(theta) | along the path of body 1 | 1. cismin yönünde
+m2*v2i = (m1 + m2)*v_f*sin(theta) | along the path of body 2 | 2. cismin yönünde
+> m1=1500 kg, v1i=25 m/s, m2=2500 kg, v2i=20 m/s -> v_f=15.625 m/s
+@ centre_of_mass | 9 | Centre of mass of three bodies | Üç cismin kütle merkezi
+x_cm = (m1*xa + m2*xb + m3*xc)/(m1 + m2 + m3)
+> m1=1 kg, xa=1 m, m2=1 kg, xb=2 m, m3=2 kg, xc=0 m -> x_cm=0.75 m
+@ rocket | 9 | Rocket in free space | Boşlukta roket
+dv = v_e*ln(M_i/M_f)
+thrust = v_e*burn
+> v_e=4500 m/s, M_i=360 t, M_f=120 t -> dv=4943.8 m/s
+
+@ rotation | 10 | Constant angular acceleration | Sabit açısal ivmeli dönme
+w = w0 + alpha*t
+ang = w0*t + 1/2*alpha*t^2
+w^2 = w0^2 + 2*alpha*ang
+ang = (w0 + w)/2*t
+> w0=2 rad/s, alpha=3.5 rad/s^2, t=2 s -> ang=11 rad
+@ rim | 10 | Speed and acceleration of a point on a wheel | Tekerlek üzerindeki noktanın hızı ve ivmesi
+speed = w*r
+a_t = alpha*r
+a_c = w^2*r
+a_tot = sqrt(a_t^2 + a_c^2)
+> w=1200 rpm, r=8 cm -> speed=10.053 m/s
+@ torque | 10 | Torque and angular acceleration | Tork ve açısal ivme
+torque = lever*F*sin(theta1) | angle between force and arm | kuvvet ile kol arasındaki açı
+torque = I*alpha
+> F=250 N, lever=0.3 m, theta1=90 deg, I=1.25 kg m^2 -> alpha=60 rad/s^2
+@ inertia | 10 | Moment of inertia of round bodies | Yuvarlak cisimlerin eylemsizlik momenti
+I = beta_I*m*r^2
+K_rot = 1/2*I*w^2
+> beta_I=0.5, m=2 kg, r=0.5 m -> I=0.25 kg m^2
+@ rod | 10 | Thin rod about its centre or its end | İnce çubuğun ortası ve ucuna göre dönmesi
+I_cm = 1/12*m*L^2 | about the centre | ortasına göre
+I = 1/3*m*L^2 | about the end | ucuna göre
+> m=3 kg, L=2 m -> I=4 kg m^2
+@ parallel_axis | 10 | Parallel axes | Paralel eksen teoremi
+I = I_cm + m*d^2
+> I_cm=1 kg m^2, m=3 kg, d=1 m -> I=4 kg m^2
+@ rod_fall | 10 | Rod let go from the horizontal | Yatay durumdan bırakılan çubuk
+I = 1/3*m*L^2
+m*g*L/2 = I*alpha | at the start | başlangıçta
+a_t = alpha*L | of the free end | serbest ucun
+m*g*L/2 = 1/2*I*w^2 | when it hangs straight down | düşey duruma gelince
+speed = w*L | of the free end, then | o anda serbest ucun
+> L=1 m, m=2 kg -> a_t=14.71 m/s^2
+@ pulley_mass | 10 | Weight on a cord round a wheel | Tekerleğe sarılı ipte ağırlık
+m*g - Ft = m*a
+Ft*r = I*alpha
+a = alpha*r
+> m=2 kg, r=0.3 m, I=0.09 kg m^2 -> a=6.5378 m/s^2
+@ atwood_mass | 10 | Two weights over a pulley with mass | Kütleli makarada iki ağırlık
+m1*g - Ft1 = m1*a
+Ft2 - m2*g = m2*a
+(Ft1 - Ft2)*r = I*alpha
+a = alpha*r
+I = 1/2*M*r^2 | disc | disk
+> m1=3 kg, m2=2 kg, M=2 kg, r=0.1 m -> a=1.6344 m/s^2
+@ rolling | 10 | Rolling down a slope from rest | Eğik düzlemden durgunken yuvarlanma
+a = g*sin(theta)/(1 + beta_I)
+v^2 = 2*a*d
+h = d*sin(theta)
+v^2*(1 + beta_I) = 2*g*h | energy of moving and turning; the mass drops out | ilerleme ve dönme enerjisi; kütle sadeleşir
++ v
+> beta_I=0.4, h=2 m -> v=5.2931 m/s
+@ rotation_work | 10 | Work and power of a torque | Torkun işi ve gücü
+W = torque*ang
+P = torque*w
+K_rot = 1/2*I*w^2
+> P=100 kW, w=3000 rpm -> torque=318.31 N m
+
+@ angular_momentum | 11 | Angular momentum | Açısal momentum
+Lz = I*w
+torque = Lz/t | from rest, even torque | durgunluktan, sabit torkla
+> I=0.25 kg m^2, w=12 rad/s -> Lz=3 kg m^2/s
+@ particle_momentum | 11 | Angular momentum of a particle | Parçacığın açısal momentumu
+Lz = m*speed*r*sin(theta1)
+> m=2 kg, speed=3 m/s, r=0.5 m, theta1=90 deg -> Lz=3 kg m^2/s
+@ skater | 11 | Conservation of angular momentum | Açısal momentumun korunumu
+I1*w1 = I2*w2
+K1 = 1/2*I1*w1^2
+K2 = 1/2*I2*w2^2
+> I1=4 kg m^2, w1=2 rad/s, I2=1.6 kg m^2 -> w2=5 rad/s
+@ coupling | 11 | Two discs that couple | Birbirine kenetlenen iki disk
+I1*w1 + I2*w2 = (I1 + I2)*w
+K_lost = 1/2*I1*w1^2 + 1/2*I2*w2^2 - 1/2*(I1 + I2)*w^2
+> I1=3 kg m^2, w1=10 rad/s, I2=2 kg m^2, w2=0 rad/s -> w=6 rad/s
+@ gyroscope | 11 | Precession of a gyroscope | Jiroskobun presesyonu
+w_pr = m*g*d/(I*w)
+> m=0.5 kg, d=5 cm, I=5e-4 kg m^2, w=200 rad/s -> w_pr=2.4517 rad/s
+
+@ beam | 12 | Beam on two supports | İki destekli kiriş
+FA + FB = w_beam + w_load | forces | kuvvet dengesi
+FB*L = w_beam*L/2 + w_load*x_load | torques about A | A'ya göre tork dengesi
+> L=6 m, w_beam=300 N, w_load=600 N, x_load=2 m -> FA=550 N
+@ seesaw | 12 | Balance of a seesaw | Tahterevalli dengesi
+m1*g*r1 = m2*g*r2
+N = (m1 + m2 + M)*g | support, board of mass M | destek kuvveti, tahtanın kütlesi M
+> m1=40 kg, r1=1.5 m, m2=30 kg -> r2=2 m
+@ ladder | 12 | Ladder against a smooth wall | Pürüzsüz duvara dayalı merdiven
+N = m*g
+Ff = F | floor friction holds the push of the wall | yer sürtünmesi duvarın itmesini tutar
+F*L*sin(theta) = m*g*L/2*cos(theta) | torques about the foot | tabana göre tork
+Ff = mu_s*N | about to slip | kaymak üzereyken
+tan(theta) = 1/(2*mu_s) | the three together: smallest angle | üçü birden: en küçük açı
+> mu_s=0.4 -> theta=51.34 deg
+@ boom | 12 | Level beam held by a cable | Kabloyla tutulan yatay kiriş
+Ft*sin(theta)*L = w_beam*L/2 + w_load*x_load | torques about the wall | duvara göre tork
+F1 = Ft*cos(theta) | wall pushes outwards | duvarın yatay kuvveti
+F2 = w_beam + w_load - Ft*sin(theta) | wall pushes up | duvarın düşey kuvveti
+> L=8 m, w_beam=200 N, w_load=600 N, x_load=2 m, theta=53 deg -> Ft=313.03 N
+@ young | 12 | Stretching a wire | Telin uzaması
+stress = F/area
+strain = dL/L0
+stress = Y*strain
+area = pi*D^2/4
+> F=940 N, L0=10 m, dL=5 mm, Y=200 GPa -> area=9.4 mm^2
+@ shear | 12 | Shearing a block | Kesme gerilmesi
+F/area = S*shift/h
+> F=1000 N, area=0.01 m^2, h=5 cm, S=1 GPa -> shift=0.005 mm
+@ bulk | 12 | Squeezing a volume | Hacimce sıkışma
+dp = -B_m*dV/V0
+> V0=0.5 m^3, dp=2e7 Pa, B_m=61 GPa -> dV=-1.6393e-4 m^3
+
+@ gravity | 13 | Law of gravitation | Evrensel çekim yasası
+F_G = G*m1*m2/r^2
+> m1=5.972e24 kg, m2=7.35e22 kg, r=3.84e8 m -> F_G=1.9867e20 N
+@ gravity_field | 13 | Gravity of a planet | Gezegenin çekim alanı
+g_r = G*M/r^2
+r = R_E + alt
+v_esc = sqrt(2*G*M/r)
+> M=5.972e24 kg, R_E=6.371e6 m, alt=0 m -> v_esc=11186 m/s
+> M=5.972e24 kg, R_E=6.371e6 m, alt=400 km -> g_r=8.6939 m/s^2
+@ orbit | 13 | Circular orbit | Dairesel yörünge
+v_orb = sqrt(G*M/r)
+Tp = 2*pi*r/v_orb
+Tp^2 = 4*pi^2/(G*M)*r^3 | Kepler's third law | Kepler'in üçüncü yasası
+r = R_E + alt
+E = -G*M*m/(2*r)
+> M=5.972e24 kg, Tp=86164 s -> r=4.2165e7 m
+@ kepler | 13 | Elliptical orbit | Eliptik yörünge
+Tp^2 = 4*pi^2/(G*M)*a_orb^3
+r_near = a_orb*(1 - ecc)
+r_far = a_orb*(1 + ecc)
+r_near*v_near = r_far*v_far | angular momentum stays | açısal momentum korunur
+v_near^2 = G*M*(2/r_near - 1/a_orb) | energy | enerji
+> M=1.989e30 kg, Tp=75.6 yr, r_near=0.57 AU -> r_far=35.187 AU
+@ launch_energy | 13 | Energy to lift a satellite to an orbit | Uyduyu yörüngeye çıkarma enerjisi
+E = G*M*m*(1/R_E - 1/(2*r)) | from rest at the surface | yüzeyde durgunken
+r = R_E + alt
+> M=5.972e24 kg, R_E=6.371e6 m, alt=300 km, m=470 kg -> E=1.5363e10 J
+
+@ pressure_depth | 14 | Pressure in a liquid | Sıvı basıncı
+pr = p_atm + rho_f*g*depth
+F = pr*area
+> rho_f=1000 kg/m^3, depth=10 m -> pr=1.9939e5 Pa
+@ hydraulic | 14 | Hydraulic press | Su cenderesi
+F1/A1 = F2/A2 | Pascal's principle | Pascal ilkesi
+A1*d = A2*h | same volume moves | aynı hacim yer değiştirir
+> F2=13300 N, A1=78.54 cm^2, A2=706.86 cm^2 -> F1=1477.8 N
+@ buoyancy | 14 | Buoyancy of a submerged body | Batık cismin kaldırma kuvveti
+B_f = rho_f*V*g | Archimedes' principle | Arşimet ilkesi
+w_g = m*g
+m = rho_o*V
+w_app = w_g - B_f
+> m=1 kg, rho_o=2700 kg/m^3, rho_f=1000 kg/m^3 -> w_app=6.1746 N
+@ floating | 14 | Floating body | Yüzen cisim
+frac = rho_o/rho_f
+> rho_o=917 kg/m^3, rho_f=1030 kg/m^3 -> frac=0.89029
+@ continuity | 14 | Flow through a narrowing pipe | Daralan boruda akış
+A1*v1 = A2*v2
+flow = A1*v1
+pr1 + 1/2*rho*v1^2 + rho*g*y1 = pr2 + 1/2*rho*v2^2 + rho*g*y2 | Bernoulli's equation | Bernoulli denklemi
+> A1=10 cm^2, A2=5 cm^2, v1=2 m/s, rho=1000 kg/m^3, pr1=2e5 Pa, y1=0 m, y2=0 m -> pr2=1.94e5 Pa
+@ torricelli | 14 | Water from a hole in a tank | Depodaki delikten akan su
+speed = sqrt(2*g*depth)
+flow = area*speed
+H = 1/2*g*t^2 | the jet falls from the hole at height H | H yüksekliğindeki delikten düşer
+range = speed*t
+> depth=5 m -> speed=9.9029 m/s
+@ poiseuille | 14 | Viscous flow through a tube | Borudan viskoz akış
+flow = pi*r^4*dp/(8*eta*L)
+> r=1 mm, L=0.5 m, eta=1e-3 Pa s, dp=1000 Pa -> flow=7.854e-7 m^3/s
+@ reynolds | 14 | Smooth or turbulent flow | Düzgün ya da türbülanslı akış
+Re = rho*speed*D/eta
+> rho=1000 kg/m^3, speed=0.5 m/s, D=2 cm, eta=1e-3 Pa s -> Re=10000
+@ stokes | 14 | Small ball sinking in a liquid | Sıvıda batan küçük küre
+v_T = 2*r^2*(rho_o - rho_f)*g/(9*eta) | weight, buoyancy and viscous drag balance | ağırlık, kaldırma ve viskoz direnç dengede
+> r=1 mm, rho_o=7800 kg/m^3, rho_f=1260 kg/m^3, eta=1.5 Pa s -> v_T=9.5016e-3 m/s
+@ capillary | 14 | Rise in a narrow tube | Kılcal yükselme
+h = 2*gamma_s*cos(theta_c)/(rho_f*g*r)
+> gamma_s=0.0728 N/m, theta_c=0 deg, rho_f=1000 kg/m^3, r=0.5 mm -> h=2.9694 cm

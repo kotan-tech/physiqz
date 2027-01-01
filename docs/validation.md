@@ -1,6 +1,6 @@
 # Validation report
 
-physiqz 0.0.4, dopri5, rtol 1e-9. Errors are relative.
+physiqz 0.0.5, dopri5, rtol 1e-9. Errors are relative.
 
 | Model | Case | Checked against | Error | Tolerance | Result |
 |---|---|---|---|---|---|
@@ -68,5 +68,9 @@ physiqz 0.0.4, dopri5, rtol 1e-9. Errors are relative.
 | assembly.planar | two masses between three springs | mechanics.coupled_oscillators | 1.9e-7 | 1e-6 | pass |
 | assembly.planar | pendulum over the top | mechanics.pendulum | 1.7e-6 | 1e-5 | pass |
 | assembly.planar | double pendulum | mechanics.double_pendulum | 3.0e-8 | 1e-5 | pass |
+| problems | weights over a pulley | assembly.planar | 2.3e-16 | 1e-6 | pass |
+| problems | block sliding down a slope | mechanics.incline | 2.8e-16 | 1e-6 | pass |
+| problems | spring and mass | mechanics.oscillator | 1.7e-9 | 1e-6 | pass |
+| problems | ball thrown from a height | mechanics.projectile | 4.9e-16 | 1e-6 | pass |
 
-64 checks, 0 failed
+68 checks, 0 failed

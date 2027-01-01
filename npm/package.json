@@ -1,6 +1,6 @@
 {
   "name": "physiqz",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "Physics simulation engine: validated models, unit-checked scenarios, sweeps and uncertainty analysis",
   "license": "MIT",
   "author": "Bayram Kotan",

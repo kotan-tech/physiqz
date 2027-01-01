@@ -65,6 +65,15 @@ fn dispatch(request: &[String]) -> Result<String> {
         ["fit", s] => api::fit(s)?.to_string(),
         ["lyapunov", s] => api::lyapunov(s)?.to_string(),
         ["questions", s] => api::questions(s)?.to_string(),
+        ["topics", words] => api::topics(words).to_string(),
+        ["topic", id] => api::topic(id)?.to_string(),
+        ["problem", s] => api::problem(s)?.to_string(),
+        ["worked", s, form, language] => api::worked(s, form, language)?,
+        ["curve", s, name, from, to, points] => {
+            let n = |t: &str| t.parse::<f64>().map_err(|_| Error(format!("'{t}' is not a number")));
+            api::curve(s, name, n(from)?, n(to)?, n(points)? as usize)?.to_string()
+        }
+        ["practice", topic, seed] => api::practice(topic, seed.parse().unwrap_or(1))?.to_string(),
         ["toml", s] => api::to_toml(s)?,
         ["validate"] => api::validate()?.to_string(),
         ["cores"] => api::cores()?.to_string(),
