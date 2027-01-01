@@ -1,7 +1,8 @@
 //! The scenario file: a complete, versioned description of an experiment, in TOML or JSON.
 
 use super::error::{err, Error, Result};
-use super::model::{param_index, resolve, Info};
+use super::model::{resolve, Info};
+use super::problem::Problem;
 use super::ode::Method;
 use super::sim::Settings;
 use super::units::parse_quantity;
@@ -38,6 +39,9 @@ pub struct Scenario {
     pub model: String,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub parameters: BTreeMap<String, Value>,
+    /// Bodies and connections, for the cores that assemble a problem from parts.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup: Option<serde_json::Value>,
     #[serde(default)]
     pub solver: Solver,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -151,15 +155,21 @@ impl Scenario {
     }
 
     /// Index of the swept parameter and its SI values.
-    pub fn sweep_values(&self, info: &Info) -> Result<(usize, Vec<f64>)> {
+    pub fn sweep_values(&self, problem: &dyn Problem) -> Result<(usize, Vec<f64>)> {
         let Some(sweep) = &self.sweep else {
             return err("the scenario has no [sweep] section");
         };
-        let index = param_index(info, &sweep.parameter)?;
+        let index = problem.index(&sweep.parameter)?;
+        let spec = &problem.parameters()[index];
         let bound = |v: &Value| -> Result<f64> {
-            Ok(resolve(info, [(sweep.parameter.as_str(), v.text().as_str())])
-                .map_err(|e| Error(format!("sweep: {e}")))?
-                .0[index])
+            let q = parse_quantity(&v.text()).map_err(|e| Error(format!("sweep: {e}")))?;
+            if q.dim != spec.dim {
+                return err(format!("sweep: '{}' has the dimension {}, expected {}", v.text(), q.dim.si(), spec.dim.si()));
+            }
+            if !spec.range.contains(q.value) {
+                return err(format!("sweep: '{}' must be {}", spec.name, spec.range.describe()));
+            }
+            Ok(q.value)
         };
         let (a, b) = (bound(&sweep.from)?, bound(&sweep.to)?);
         if !(2..=100_000).contains(&sweep.steps) {

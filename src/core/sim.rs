@@ -3,6 +3,7 @@
 use super::error::{err, Error, Result};
 use super::model::{Action, Event, Model, Scalar, Trajectory};
 use super::ode::{Method, Segment, Stepper};
+use super::problem::Name;
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -26,21 +27,26 @@ const MAX_EVENTS: usize = 100_000;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Column {
-    pub name: &'static str,
-    pub unit: &'static str,
-    pub description: &'static str,
+    pub name: Name,
+    pub unit: Name,
+    pub description: Name,
     pub values: Vec<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct EventRecord {
-    pub name: &'static str,
+    pub name: Name,
     pub t: f64,
+    /// Kind of event and who takes part, for front ends that say it in another language.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<&'static str>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub parts: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Drift {
-    pub name: &'static str,
+    pub name: Name,
     /// Largest departure from the initial value, relative to the natural scale of the quantity.
     pub max_relative_drift: f64,
 }
@@ -86,9 +92,9 @@ pub fn run(model: &dyn Model, p: &[f64], settings: &Settings) -> Result<Run> {
     }
 
     let mut columns = vec![Column {
-        name: "t",
-        unit: "s",
-        description: "time",
+        name: "t".into(),
+        unit: "s".into(),
+        description: "time".into(),
         values: tr.t.clone(),
     }];
     let states = info.states.iter().enumerate().map(|(i, f)| (f, tr.y.iter().map(|y| y[i]).collect()));
@@ -96,9 +102,9 @@ pub fn run(model: &dyn Model, p: &[f64], settings: &Settings) -> Result<Run> {
         (0..tr.t.len()).map(|k| model.derived(p, phases[k], tr.t[k], &tr.y[k])).collect();
     let derived = info.derived.iter().enumerate().map(|(i, f)| (f, rows.iter().map(|r| r[i]).collect()));
     columns.extend(states.chain(derived).map(|(f, values)| Column {
-        name: f.0,
-        unit: f.1,
-        description: f.2,
+        name: f.0.into(),
+        unit: f.1.into(),
+        description: f.2.into(),
         values,
     }));
 
@@ -113,7 +119,7 @@ pub fn run(model: &dyn Model, p: &[f64], settings: &Settings) -> Result<Run> {
         events: tr
             .events
             .iter()
-            .map(|e| EventRecord { name: model.events()[e.index], t: e.t })
+            .map(|e| EventRecord { name: model.events()[e.index].into(), t: e.t, kind: None, parts: vec![] })
             .collect(),
         columns,
         checks,
@@ -159,7 +165,7 @@ fn checks(model: &dyn Model, p: &[f64], tr: &Trajectory) -> Checks {
             .iter()
             .zip(drift)
             .map(|(i, (d, s))| Drift {
-                name: i.0,
+                name: i.0.into(),
                 max_relative_drift: if s > 0.0 { d / s } else { d },
             })
             .collect(),

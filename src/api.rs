@@ -5,7 +5,8 @@
 use crate::core::error::{Error, Result};
 use crate::core::model::{find, Model};
 use crate::core::scenario::{template as scenario_template, Scenario};
-use crate::core::{analysis, constants, sim, units, validate as checks};
+use crate::core::problem::Problem;
+use crate::core::{analysis, constants, quantities, units};
 use crate::{models, VERSION};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -14,11 +15,11 @@ fn value(x: impl Serialize) -> Result<Value> {
     serde_json::to_value(x).map_err(|e| Error(e.to_string()))
 }
 
-pub fn load(text: &str) -> Result<(Scenario, &'static dyn Model)> {
+pub fn load(text: &str) -> Result<(Scenario, Box<dyn Problem>)> {
     let mut scenario = Scenario::parse(text)?;
-    let model = find(&models(), &scenario.model)?;
-    scenario.model = model.info().id.into();
-    Ok((scenario, model))
+    let problem = crate::problem(&scenario)?;
+    scenario.model = problem.id().into();
+    Ok((scenario, problem))
 }
 
 fn describe(model: &dyn Model) -> Value {
@@ -53,7 +54,12 @@ pub fn model(id: &str) -> Result<Value> {
     Ok(describe(find(&models(), id)?))
 }
 
+/// A scenario file to start from, for a model or, with `setup`, for an assembly.
 pub fn template(id: &str) -> Result<String> {
+    #[cfg(feature = "assembly")]
+    if ["setup", "assembly", crate::assembly::ID].contains(&id) {
+        return Ok(crate::assembly::TEMPLATE.into());
+    }
     Ok(scenario_template(find(&models(), id)?.info()))
 }
 
@@ -67,35 +73,43 @@ fn with_origin(scenario: &Scenario, result: Value) -> Result<Value> {
 }
 
 pub fn run(text: &str) -> Result<Value> {
-    let (scenario, model) = load(text)?;
-    let (p, _) = scenario.resolve(model.info())?;
-    with_origin(&scenario, value(sim::run(model, &p, &scenario.settings()?)?)?)
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(problem.run(&problem.values(), &scenario.settings()?)?)?)
 }
 
 pub fn sweep(text: &str) -> Result<Value> {
-    let (scenario, model) = load(text)?;
-    with_origin(&scenario, value(analysis::sweep(model, &scenario)?)?)
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(analysis::sweep(problem.as_ref(), &scenario)?)?)
 }
 
 pub fn uncertainty(text: &str) -> Result<Value> {
-    let (scenario, model) = load(text)?;
-    with_origin(&scenario, value(analysis::uncertainty(model, &scenario)?)?)
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(analysis::uncertainty(problem.as_ref(), &scenario)?)?)
 }
 
 /// Check a scenario without running it; returns it in its normal form.
 pub fn check(text: &str) -> Result<Value> {
-    let (scenario, model) = load(text)?;
-    let (p, _) = scenario.resolve(model.info())?;
-    model.check(&p)?;
+    let (scenario, problem) = load(text)?;
+    problem.check(&problem.values())?;
     scenario.settings()?;
     if scenario.sweep.is_some() {
-        scenario.sweep_values(model.info())?;
+        scenario.sweep_values(problem.as_ref())?;
     }
     value(&scenario)
 }
 
 pub fn validate() -> Result<Value> {
-    value(checks::validate(&models())?)
+    value(crate::validate()?)
+}
+
+/// The cores and the laws each of them owns.
+pub fn cores() -> Result<Value> {
+    value(crate::cores())
+}
+
+/// The common dictionary of quantities.
+pub fn quantities() -> Result<Value> {
+    value(quantities::QUANTITIES)
 }
 
 pub fn constants() -> Result<Value> {

@@ -11,7 +11,8 @@ the command line, from Python, from JavaScript, or as a Rust library.
 - **Every run can be repeated.** One scenario file holds the whole experiment, and every result
   carries its scenario and the version that produced it.
 
-This version covers classical mechanics. Waves, optics, electromagnetism, thermodynamics, fluids,
+This version covers classical mechanics, including setups that you build from parts: bodies, slopes,
+ropes and pulleys, springs, hinges, gears and motors. Waves, optics, electromagnetism, thermodynamics, fluids,
 relativity, quantum physics, astronomy and cosmology are planned.
 
 ## Install
@@ -35,7 +36,10 @@ pqz new projectile -o throw.toml             # write a scenario file to edit
 pqz run throw.toml -o throw.csv              # save the data (.csv or .json)
 pqz sweep pendulum --over angle --from "1 deg" --to "170 deg" --steps 30
 pqz uncertainty pendulum --set length="0.752 +/- 0.001 m"
-pqz validate                                 # check every model
+pqz new setup -o my.toml                     # build a problem from parts
+pqz validate                                 # check every core
+pqz cores                                    # which core answers for which law
+pqz quantities                               # names, units and signs used everywhere
 pqz constants
 pqz convert "90 km/h" m/s
 ```
@@ -53,6 +57,34 @@ Checks
   difference from exact solution  5.3e-8
   drift of energy / (m L^2)       1.7e-8
 ```
+
+## Build your own setup
+
+A block on a slope, pulled by a weight that hangs over a pulley:
+
+```toml
+format = 1
+model = "assembly.planar"
+
+[parameters]
+load = "3 kg"
+
+[setup]
+friction = 0.2
+surface = [{ id = "slope", from = ["0 m", "0 m"], to = ["3.4641 m", "2 m"] }]
+body = [
+  { id = "block", mass = "3 kg", size = ["0.4 m", "0.2 m"], on = "slope", along = "1.5 m" },
+  { id = "weight", mass = "$load", position = ["3.8 m", "1 m"] },
+]
+rope = [{ id = "rope", from = "block", to = "weight", over = [["3.4 m", "2.07846 m"], ["3.8 m", "2.07846 m"]] }]
+
+[solver]
+duration = "0.9 s"
+```
+
+The engine derives the equations, decides what sticks, slides, lifts off, tips or breaks, and keeps
+an account of the energy. All parts are described in
+[Setups](https://github.com/bayramkotan/physiqz/blob/main/docs/setups.md).
 
 ## Python
 
@@ -133,10 +165,14 @@ the [validation report](https://github.com/bayramkotan/physiqz/blob/main/docs/va
 `pqz validate` reproduces them. Each model states its assumptions: read them before you rely on a
 result.
 
+The assembly core is checked against textbook problems, and against seven of these models wherever
+both can solve the same problem.
+
 ## Structure
 
-`src/core` knows no branch of physics. Each branch is a module that depends on `core` only; a test
-enforces this. All front ends use the same JSON interface (`src/api.rs`).
+`src/core` knows no branch of physics. Each core is a module that depends on `src/core` only; a test
+enforces this. The cores must not contradict each other: every quantity has one name, unit and sign,
+every law belongs to one core, and where two cores can solve the same problem they must agree. All front ends use the same JSON interface (`src/api.rs`).
 
 ## Türkçe
 
@@ -149,7 +185,8 @@ Python'dan, JavaScript'ten ya da Rust kütüphanesi olarak kullanılır.
 - **Her hesap tekrarlanabilir.** Deneyin tamamı tek bir senaryo dosyasındadır; her sonuç kendi
   senaryosunu ve sürümünü taşır.
 
-Bu sürüm klasik mekaniği kapsar. Dalgalar, optik, elektromanyetizma, termodinamik, akışkanlar,
+Bu sürüm klasik mekaniği kapsar; cisimler, eğik düzlemler, ipler ve makaralar, yaylar, menteşeler,
+dişliler ve motorlarla kendi düzeneğinizi de kurabilirsiniz. Dalgalar, optik, elektromanyetizma, termodinamik, akışkanlar,
 görelilik, kuantum fiziği, astronomi ve kozmoloji planlanıyor.
 
 ```bash
@@ -161,7 +198,8 @@ pqz models                               # modeller
 pqz run pendulum --set angle="90 deg"    # simülasyon
 pqz new projectile -o atis.toml          # düzenlenecek senaryo dosyası
 pqz run atis.toml -o atis.csv            # veriyi kaydet
-pqz validate                             # bütün modelleri denetle
+pqz new setup -o duzenek.toml            # parçalardan düzenek kur
+pqz validate                             # bütün çekirdekleri denetle
 ```
 
 ## License

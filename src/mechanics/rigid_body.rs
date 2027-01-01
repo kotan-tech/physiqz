@@ -31,6 +31,7 @@ static INFO: Info = Info {
         Field("q3", "1", "orientation quaternion, z"),
     ],
     derived: &[],
+    renamed: &[],
     cases: &[
         Case { name: "tennis racket", set: &[], tolerance: 1e-5 },
         Case { name: "symmetric top", set: &[("inertia_1", "2 kg m^2"), ("omega_1", "1 rad/s"), ("omega_3", "6 rad/s")], tolerance: 1e-6 },

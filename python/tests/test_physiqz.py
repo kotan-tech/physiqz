@@ -33,7 +33,7 @@ def test_projectile_with_drag_and_wind():
 
 
 def test_damped_driven_pendulum():
-    r = physiqz.run("pendulum", damping="0.3 1/s", drive="1.5 rad/s^2").to_numpy()
+    r = physiqz.run("pendulum", damping_rate="0.3 1/s", drive="1.5 rad/s^2").to_numpy()
     y = reference(
         lambda t, y: [y[1], -9.80665 * math.sin(y[0]) - 0.3 * y[1] + 1.5 * math.cos(2 * t)],
         [math.pi / 3, 0], r["t"])
@@ -106,6 +106,23 @@ def test_constants_convert_validate():
     assert physiqz.constants()["c"]["value"] == 299792458
     assert physiqz.convert("90 km/h", "m/s") == pytest.approx(25)
     assert all(c["passed"] for c in physiqz.validate())
+
+
+def test_setup_from_python():
+    setup = {
+        "body": [
+            {"id": "a", "mass": "3 kg", "position": ["0 m", "0 m"]},
+            {"id": "b", "mass": "$m", "position": ["1 m", "0 m"]},
+        ],
+        "rope": [{"id": "rope", "from": "a", "to": "b", "over": [["0 m", "2 m"], ["1 m", "2 m"]]}],
+    }
+    source = {"model": "assembly.planar", "parameters": {"m": "1 kg"}, "setup": setup,
+              "solver": {"duration": "0.5 s"}}
+    assert physiqz.run(source)["b.vy"][-1] == pytest.approx(9.80665 / 2 * 0.5)
+    assert physiqz.run(source, m="3 kg")["b.vy"][-1] == pytest.approx(0, abs=1e-12)
+    assert "[setup]" in physiqz.template("setup")
+    assert {c["id"] for c in physiqz.cores()} == {"assembly", "mechanics"}
+    assert any(q["name"] == "tension" for q in physiqz.quantities())
 
 
 def test_command_line():

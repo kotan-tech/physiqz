@@ -1,0 +1,53 @@
+format = 1
+title = "Three bricks on a table that is pushed back and forth"
+model = "assembly.planar"
+
+[parameters]
+push = "300 N"
+frequency = "6 rad/s"
+friction = 0.5
+
+[setup]
+friction = "$friction"
+
+[[setup.surface]]
+id = "floor"
+from = ["-10 m", "0 m"]
+to = ["10 m", "0 m"]
+
+[[setup.body]]
+id = "table"
+mass = "20 kg"
+size = ["2 m", "0.2 m"]
+position = ["0 m", "0.1 m"]
+
+[[setup.body]]
+id = "brick_1"
+mass = "3 kg"
+size = ["0.4 m", "0.2 m"]
+position = ["0 m", "0.3 m"]
+
+[[setup.body]]
+id = "brick_2"
+mass = "3 kg"
+size = ["0.2 m", "0.4 m"]
+position = ["0 m", "0.6 m"]
+
+[[setup.body]]
+id = "brick_3"
+mass = "3 kg"
+size = ["0.1 m", "0.6 m"]
+position = ["0 m", "1.1 m"]
+
+[[setup.contact]]
+between = ["table", "floor"]
+friction = 0
+
+[[setup.force]]
+id = "shake"
+on = "table"
+force = ["$push", "0 N"]
+frequency = "$frequency"
+
+[solver]
+duration = "3 s"

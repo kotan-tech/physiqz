@@ -113,6 +113,13 @@ impl Stepper {
         }
     }
 
+    /// Smallest scale of each component, for those that start at zero.
+    pub fn at_least(&mut self, floor: &[f64]) {
+        for (s, f) in self.scale.iter_mut().zip(floor) {
+            *s = s.max(*f);
+        }
+    }
+
     pub fn eval(&mut self, f: &Rhs, t: f64, y: &[f64]) -> Vec<f64> {
         self.evaluations += 1;
         let mut dy = vec![0.0; y.len()];

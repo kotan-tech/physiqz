@@ -1,0 +1,45 @@
+format = 1
+title = "Block on a slope pulled by a hanging weight"
+model = "assembly.planar"
+
+# Values with a name can be swept, varied and given an uncertainty. Use them below as "$name".
+[parameters]
+load = "3 kg"
+friction = 0.2
+
+[setup]
+gravity = "9.80665 m/s^2"
+
+[[setup.surface]]               # solid on its right-hand side, walking from "from" to "to"
+id = "slope"
+from = ["0 m", "0 m"]
+to = ["3.4641 m", "2 m"]
+
+[[setup.body]]                  # radius: disc; size: box; length: rod; none of them: point
+id = "block"
+mass = "3 kg"
+size = ["0.4 m", "0.2 m"]
+on = "slope"                    # rests on the surface, "along" metres from its start
+along = "1.5 m"
+
+[[setup.body]]
+id = "weight"
+mass = "$load"
+position = ["3.8 m", "1 m"]
+
+[[setup.contact]]
+between = ["block", "slope"]
+friction = "$friction"
+
+[[setup.rope]]
+id = "rope"
+from = "block"
+to = "weight"
+over = [["3.4 m", "2.07846 m"], ["3.8 m", "2.07846 m"]]   # ideal pulleys
+
+[[setup.stop]]
+when = "weight.y"
+below = "0.2 m"
+
+[solver]
+duration = "5 s"

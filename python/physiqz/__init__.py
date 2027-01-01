@@ -18,8 +18,8 @@ from . import _physiqz
 
 __version__: str = _physiqz.VERSION
 __all__ = [
-    "Result", "check", "constants", "convert", "model", "models",
-    "run", "sweep", "template", "uncertainty", "validate",
+    "Result", "check", "constants", "convert", "cores", "model", "models",
+    "quantities", "run", "sweep", "template", "uncertainty", "validate",
 ]
 
 #: A scenario file, scenario text (TOML or JSON), a mapping, or the name of a model.
@@ -139,13 +139,23 @@ def model(name: str) -> dict[str, Any]:
 
 
 def template(name: str) -> str:
-    """A scenario file, in TOML, with every parameter of a model."""
+    """A scenario file, in TOML: every parameter of a model, or with ``"setup"`` an assembly."""
     return _physiqz.template(name)
 
 
 def validate() -> list[dict[str, Any]]:
-    """Check every model against exact solutions and conservation laws."""
+    """Check every core against exact solutions, conservation laws and the other cores."""
     return json.loads(_physiqz.validate())
+
+
+def cores() -> list[dict[str, Any]]:
+    """The cores, the laws each of them owns and where its results hold."""
+    return json.loads(_physiqz.cores())
+
+
+def quantities() -> list[dict[str, str]]:
+    """The common dictionary: name, unit and sign of every quantity."""
+    return json.loads(_physiqz.quantities())
 
 
 def constants() -> dict[str, dict[str, Any]]:

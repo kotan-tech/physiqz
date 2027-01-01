@@ -24,6 +24,7 @@ static INFO: Info = Info {
         Field("kinetic", "J", "kinetic energy"),
         Field("potential", "J", "energy of the spring"),
     ],
+    renamed: &[],
     cases: &[
         Case { name: "undamped", set: &[], tolerance: 1e-6 },
         Case { name: "underdamped", set: &[("damping", "0.5 kg/s")], tolerance: 1e-6 },

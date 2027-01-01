@@ -1,4 +1,5 @@
-//! Classical mechanics.
+//! Classical mechanics: single problems, each solved on its own from its textbook equations and
+//! checked against a closed solution. They are the independent references for the cores.
 
 mod bouncing_ball;
 mod coupled_oscillators;
@@ -12,6 +13,15 @@ mod rigid_body;
 mod rocket;
 
 use crate::core::model::Model;
+use crate::core::registry::{CoreInfo, Role};
+
+pub const CORE: CoreInfo = CoreInfo {
+    id: "mechanics",
+    title: "Single problems of classical mechanics",
+    role: Role::Reference,
+    owns: &[],
+    validity: &["as each model states", "speeds below 1 % of the speed of light"],
+};
 
 pub fn models() -> Vec<&'static dyn Model> {
     vec![

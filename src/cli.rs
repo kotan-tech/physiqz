@@ -5,7 +5,7 @@ use crate::core::error::{err, Error, Result};
 use crate::core::model::find;
 use crate::core::ode::Method;
 use crate::core::scenario::{Scenario, Spacing, Sweep, Uncertainty, Value as Param, FORMAT};
-use crate::core::{analysis, constants, sim, validate};
+use crate::core::{analysis, constants, quantities};
 use crate::models;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::ffi::OsString;
@@ -23,8 +23,9 @@ struct Cli {
 enum Command {
     /// List the models, or describe one
     Models { model: Option<String> },
-    /// Write a scenario file with every parameter of a model
+    /// Write a scenario file with every parameter of a model, or an example setup
     New {
+        /// Name of a model, or 'setup' for an assembly of parts
         model: String,
         /// File to create; printed if omitted
         #[arg(short, long)]
@@ -70,6 +71,10 @@ enum Command {
         #[arg(long)]
         markdown: bool,
     },
+    /// The cores and the laws each of them owns
+    Cores,
+    /// The common dictionary of quantities, units and signs
+    Quantities,
     /// Physical constants
     Constants { symbol: Option<String> },
     /// Convert a quantity, for example: convert "90 km/h" m/s
@@ -222,6 +227,10 @@ fn execute(host: &dyn Host, command: Command) -> Result<(String, bool)> {
             uncertainty(host, &common, &scenario)?
         }
         Command::Validate { markdown } => return validation(markdown),
+        Command::Cores => list_cores(),
+        Command::Quantities => table(
+            quantities::QUANTITIES.iter().map(|q| vec![q.name.into(), unit(q.unit).into(), q.meaning.into()]).collect(),
+        ),
         Command::Constants { symbol } => list_constants(symbol.as_deref())?,
         Command::Convert { quantity, unit } => {
             format!("{} {unit}\n", number(api::convert(&quantity, &unit)?))
@@ -249,7 +258,7 @@ impl Common {
         } else {
             Scenario::parse(&format!("format = {FORMAT}\nmodel = {:?}", self.source))?
         };
-        s.model = find(&models(), &s.model)?.info().id.into();
+        s.model = crate::problem(&s)?.id().into();
         for pair in &self.set {
             let Some((name, value)) = pair.split_once('=') else {
                 return err(format!("'{pair}' is not NAME=VALUE"));
@@ -309,15 +318,14 @@ impl Common {
 
 fn simulate(host: &dyn Host, common: &Common) -> Result<String> {
     let scenario = common.scenario(host)?;
-    let model = find(&models(), &scenario.model)?;
-    let (p, _) = scenario.resolve(model.info())?;
-    let r = sim::run(model, &p, &scenario.settings()?)?;
+    let problem = crate::problem(&scenario)?;
+    let r = problem.run(&problem.values(), &scenario.settings()?)?;
 
-    let mut out = heading(&scenario, model.info().title);
+    let mut out = heading(&scenario, problem.title());
     out += &table(
         r.summary
             .iter()
-            .map(|s| vec![s.name.into(), number(s.value), unit(s.unit).into(), s.description.into()])
+            .map(|s| vec![s.name.to_string(), number(s.value), unit(&s.unit).into(), s.description.to_string()])
             .collect(),
     );
     out += "\nChecks\n";
@@ -344,37 +352,37 @@ fn simulate(host: &dyn Host, common: &Common) -> Result<String> {
     );
     let text = json_text(&scenario)?;
     common.finish(host, out, || api::run(&text), || {
-        csv(r.columns.iter().map(|c| (c.name, c.unit, c.values.as_slice())).collect())
+        csv(r.columns.iter().map(|c| (c.name.as_ref(), c.unit.as_ref(), c.values.as_slice())).collect())
     })
 }
 
 fn sweep(host: &dyn Host, common: &Common, scenario: &Scenario) -> Result<String> {
-    let model = find(&models(), &scenario.model)?;
-    let r = analysis::sweep(model, scenario)?;
+    let problem = crate::problem(scenario)?;
+    let r = analysis::sweep(problem.as_ref(), scenario)?;
     let series: Vec<&analysis::Series> = std::iter::once(&r.parameter).chain(&r.summary).collect();
     let mut rows = vec![series.iter().map(|s| format!("{} [{}]", s.name, s.unit)).collect::<Vec<_>>()];
     rows.extend(
         (0..r.parameter.values.len()).map(|k| series.iter().map(|s| number(s.values[k])).collect()),
     );
-    let out = heading(scenario, model.info().title) + &table(rows) + &notes(&r.warnings);
+    let out = heading(scenario, problem.title()) + &table(rows) + &notes(&r.warnings);
     let text = json_text(scenario)?;
     common.finish(host, out, || api::sweep(&text), || {
-        csv(series.iter().map(|s| (s.name, s.unit.as_str(), s.values.as_slice())).collect())
+        csv(series.iter().map(|s| (s.name.as_ref(), s.unit.as_ref(), s.values.as_slice())).collect())
     })
 }
 
 fn uncertainty(host: &dyn Host, common: &Common, scenario: &Scenario) -> Result<String> {
-    let model = find(&models(), &scenario.model)?;
-    let r = analysis::uncertainty(model, scenario)?;
+    let problem = crate::problem(scenario)?;
+    let r = analysis::uncertainty(problem.as_ref(), scenario)?;
     let header = ["quantity", "nominal", "mean", "std_dev", "2.5 %", "97.5 %", "unit"];
     let mut rows = vec![header.map(String::from).to_vec()];
     rows.extend(r.summary.iter().map(|s| {
         let mut row = vec![s.name.to_string()];
         row.extend([s.nominal, s.mean, s.std_dev, s.low, s.high].map(number));
-        row.push(s.unit.into());
+        row.push(s.unit.to_string());
         row
     }));
-    let mut out = heading(scenario, model.info().title) + &table(rows.clone()) + &notes(&r.warnings);
+    let mut out = heading(scenario, problem.title()) + &table(rows.clone()) + &notes(&r.warnings);
     let _ = writeln!(out, "\n{} draws, seed {}", r.samples, r.seed);
     let text = json_text(scenario)?;
     common.finish(host, out, || api::uncertainty(&text), || {
@@ -387,7 +395,7 @@ fn json_text(scenario: &Scenario) -> Result<String> {
 }
 
 fn validation(markdown: bool) -> Result<(String, bool)> {
-    let checks = validate::validate(&models())?;
+    let checks = crate::validate()?;
     let failed = checks.iter().filter(|c| !c.passed).count();
     let mut out = String::new();
     if markdown {
@@ -402,8 +410,8 @@ fn validation(markdown: bool) -> Result<(String, bool)> {
     for c in &checks {
         let row = vec![
             c.model.to_string(),
-            c.case.into(),
-            c.against.into(),
+            c.case.to_string(),
+            c.against.to_string(),
             format!("{:.1e}", c.error),
             format!("{:.0e}", c.tolerance),
             if c.passed { "pass" } else { "FAIL" }.into(),
@@ -417,6 +425,20 @@ fn validation(markdown: bool) -> Result<(String, bool)> {
     out += &table(rows);
     let _ = writeln!(out, "\n{} checks, {failed} failed", checks.len());
     Ok((out, failed == 0))
+}
+
+fn list_cores() -> String {
+    let mut out = String::new();
+    for c in crate::cores() {
+        let _ = writeln!(out, "{}  {}", c.id, c.title);
+        for law in c.owns {
+            let _ = writeln!(out, "  owns: {law}");
+        }
+        for v in c.validity {
+            let _ = writeln!(out, "  valid for: {v}");
+        }
+    }
+    out
 }
 
 fn list_constants(symbol: Option<&str>) -> Result<String> {

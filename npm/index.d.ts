@@ -9,6 +9,8 @@ export interface Scenario {
   description?: string;
   model: string;
   parameters?: Parameters;
+  /** Bodies, connections and surfaces of an assembly; see docs/setups.md. */
+  setup?: Record<string, unknown>;
   solver?: {
     method?: "dopri5" | "rk4" | "verlet" | "yoshida4";
     rtol?: number;
@@ -70,6 +72,22 @@ export interface Constant {
   source: string;
 }
 
+export interface Core {
+  id: string;
+  title: string;
+  role: "core" | "reference";
+  /** Laws only this core implements. */
+  owns: string[];
+  /** Where its results hold. */
+  validity: string[];
+}
+
+export interface QuantityInfo {
+  name: string;
+  unit: string;
+  meaning: string;
+}
+
 export interface Check {
   model: string;
   case: string;
@@ -118,10 +136,12 @@ export class Engine {
   check(source: Source, parameters?: Parameters): Scenario;
   models(): ModelInfo[];
   model(name: string): ModelInfo;
-  /** A scenario file, in TOML, with every parameter of a model. */
+  /** A scenario file, in TOML: every parameter of a model, or with "setup" an assembly. */
   template(name: string): string;
-  /** Check every model against exact solutions and conservation laws. */
+  /** Check every core against exact solutions, conservation laws and the other cores. */
   validate(): Check[];
+  cores(): Core[];
+  quantities(): QuantityInfo[];
   constants(): Record<string, Constant>;
   convert(quantity: string, unit: string): number;
 }

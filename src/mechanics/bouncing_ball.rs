@@ -23,6 +23,7 @@ static INFO: Info = Info {
     ],
     states: &[Field("y", "m", "height"), Field("v", "m/s", "velocity, positive upwards")],
     derived: &[],
+    renamed: &[],
     cases: &[
         Case { name: "inelastic", set: &[], tolerance: 1e-9 },
         Case { name: "elastic", set: &[("restitution", "1")], tolerance: 1e-9 },

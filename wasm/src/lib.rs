@@ -60,6 +60,8 @@ fn dispatch(request: &[String]) -> Result<String> {
         ["sweep", s] => api::sweep(s)?.to_string(),
         ["uncertainty", s] => api::uncertainty(s)?.to_string(),
         ["validate"] => api::validate()?.to_string(),
+        ["cores"] => api::cores()?.to_string(),
+        ["quantities"] => api::quantities()?.to_string(),
         ["constants"] => api::constants()?.to_string(),
         ["convert", quantity, unit] => api::convert(quantity, unit)?.to_string(),
         _ => return err("unknown request"),

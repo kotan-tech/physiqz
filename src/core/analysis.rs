@@ -1,17 +1,17 @@
 //! Many runs of one scenario: parameter sweeps and Monte Carlo uncertainty propagation.
 
 use super::error::{err, Error, Result};
-use super::model::{Model, Scalar};
+use super::model::Scalar;
+use super::problem::{Name, Problem};
 use super::rng::Rng;
 use super::scenario::Scenario;
-use super::sim;
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Series {
-    pub name: &'static str,
-    pub unit: String,
-    pub description: &'static str,
+    pub name: Name,
+    pub unit: Name,
+    pub description: Name,
     /// NaN (null in JSON) where a run does not produce this quantity.
     pub values: Vec<f64>,
 }
@@ -26,9 +26,9 @@ pub struct SweepResult {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Spread {
-    pub name: &'static str,
-    pub unit: &'static str,
-    pub description: &'static str,
+    pub name: Name,
+    pub unit: Name,
+    pub description: Name,
     /// Result at the central parameter values.
     pub nominal: f64,
     pub mean: f64,
@@ -49,16 +49,15 @@ pub struct UncertaintyResult {
     pub warnings: Vec<String>,
 }
 
-pub fn sweep(model: &'static dyn Model, scenario: &Scenario) -> Result<SweepResult> {
-    let info = model.info();
-    let (p, _) = scenario.resolve(info)?;
+pub fn sweep(problem: &dyn Problem, scenario: &Scenario) -> Result<SweepResult> {
+    let p = problem.values();
     let settings = scenario.settings()?;
-    let (index, values) = scenario.sweep_values(info)?;
-    let spec = &info.params[index];
+    let (index, values) = scenario.sweep_values(problem)?;
+    let spec = &problem.parameters()[index];
     let runs = parallel(values.len(), |k| {
         let mut p = p.clone();
         p[index] = values[k];
-        sim::run(model, &p, &settings)
+        problem.run(&p, &settings)
             .map_err(|e| Error(format!("at {} = {} (SI): {e}", spec.name, values[k])))
     })?;
     let mut warnings: Vec<String> = Vec::new();
@@ -69,18 +68,18 @@ pub fn sweep(model: &'static dyn Model, scenario: &Scenario) -> Result<SweepResu
     }
     let summaries: Vec<Vec<Scalar>> = runs.into_iter().map(|r| r.summary).collect();
     Ok(SweepResult {
-        model: info.id,
+        model: problem.id(),
         parameter: Series {
-            name: spec.name,
-            unit: spec.si_unit(),
-            description: spec.doc,
+            name: spec.name.clone(),
+            unit: spec.unit.clone().into(),
+            description: spec.doc.clone(),
             values,
         },
         summary: collect(&summaries)
             .into_iter()
             .map(|(s, values)| Series {
                 name: s.name,
-                unit: s.unit.into(),
+                unit: s.unit,
                 description: s.description,
                 values,
             })
@@ -89,9 +88,9 @@ pub fn sweep(model: &'static dyn Model, scenario: &Scenario) -> Result<SweepResu
     })
 }
 
-pub fn uncertainty(model: &'static dyn Model, scenario: &Scenario) -> Result<UncertaintyResult> {
-    let info = model.info();
-    let (p, sigma) = scenario.resolve(info)?;
+pub fn uncertainty(problem: &dyn Problem, scenario: &Scenario) -> Result<UncertaintyResult> {
+    let p = problem.values();
+    let sigma: Vec<f64> = problem.parameters().iter().map(|s| s.sigma).collect();
     let settings = scenario.settings()?;
     let spec = scenario.uncertainty.clone().unwrap_or_default();
     if !(10..=1_000_000).contains(&spec.samples) {
@@ -100,7 +99,7 @@ pub fn uncertainty(model: &'static dyn Model, scenario: &Scenario) -> Result<Unc
     if sigma.iter().all(|s| *s == 0.0) {
         return err("no parameter has an uncertainty; write one like \"20 +/- 0.1 m/s\"");
     }
-    let nominal = sim::run(model, &p, &settings)?.summary;
+    let nominal = problem.run(&p, &settings)?.summary;
     let runs = parallel(spec.samples, |k| {
         let mut rng = Rng::new(spec.seed, k as u64);
         let mut redrawn = 0usize;
@@ -110,8 +109,8 @@ pub fn uncertainty(model: &'static dyn Model, scenario: &Scenario) -> Result<Unc
             for i in 0..p.len() {
                 q[i] = if sigma[i] > 0.0 { p[i] + sigma[i] * rng.normal() } else { p[i] };
             }
-            let ok = info.params.iter().zip(&q).all(|(s, v)| s.range.contains(*v));
-            if ok && model.check(&q).is_ok() {
+            let ok = problem.parameters().iter().zip(&q).all(|(s, v)| s.range.contains(*v));
+            if ok && problem.check(&q).is_ok() {
                 break;
             }
             redrawn += 1;
@@ -119,7 +118,7 @@ pub fn uncertainty(model: &'static dyn Model, scenario: &Scenario) -> Result<Unc
                 return err("the uncertainties are too large: almost every draw is outside the model's range");
             }
         }
-        Ok((sim::run(model, &q, &settings)?.summary, redrawn))
+        Ok((problem.run(&q, &settings)?.summary, redrawn))
     })?;
     let redrawn: usize = runs.iter().map(|r| r.1).sum();
     let summaries: Vec<Vec<Scalar>> = runs.into_iter().map(|r| r.0).collect();
@@ -142,11 +141,12 @@ pub fn uncertainty(model: &'static dyn Model, scenario: &Scenario) -> Result<Unc
             if v.len() < spec.samples {
                 warnings.push(format!("'{}' exists in {} of {} runs only", s.name, v.len(), spec.samples));
             }
+            let nominal = nominal.iter().find(|x| x.name == s.name).map_or(f64::NAN, |x| x.value);
             Spread {
                 name: s.name,
                 unit: s.unit,
                 description: s.description,
-                nominal: nominal.iter().find(|x| x.name == s.name).map_or(f64::NAN, |x| x.value),
+                nominal,
                 mean,
                 std_dev: var.sqrt(),
                 low: quantile(&v, 0.025),
@@ -155,7 +155,7 @@ pub fn uncertainty(model: &'static dyn Model, scenario: &Scenario) -> Result<Unc
             }
         })
         .collect();
-    Ok(UncertaintyResult { model: info.id, samples: spec.samples, seed: spec.seed, summary, warnings })
+    Ok(UncertaintyResult { model: problem.id(), samples: spec.samples, seed: spec.seed, summary, warnings })
 }
 
 /// Linear interpolation between order statistics (the default of NumPy and R).

@@ -48,6 +48,14 @@ mod _physiqz {
         text(py.detach(api::validate))
     }
     #[pyfunction]
+    fn cores() -> PyResult<String> {
+        text(api::cores())
+    }
+    #[pyfunction]
+    fn quantities() -> PyResult<String> {
+        text(api::quantities())
+    }
+    #[pyfunction]
     fn constants() -> PyResult<String> {
         text(api::constants())
     }

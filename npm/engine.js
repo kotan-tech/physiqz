@@ -103,6 +103,14 @@ export class Engine {
     return this.#json("validate");
   }
 
+  cores() {
+    return this.#json("cores");
+  }
+
+  quantities() {
+    return this.#json("quantities");
+  }
+
   constants() {
     return Object.fromEntries(this.#json("constants").map(({ symbol, ...rest }) => [symbol, rest]));
   }

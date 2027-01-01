@@ -25,6 +25,7 @@ static INFO: Info = Info {
     ],
     states: &[Field("h", "m", "height"), Field("v", "m/s", "velocity, positive upwards"), Field("m", "kg", "mass")],
     derived: &[Field("thrust", "N", "thrust")],
+    renamed: &[],
     cases: &[
         Case { name: "flight and fall", set: &[], tolerance: 1e-7 },
         Case { name: "free space", set: &[("gravity", "0 m/s^2")], tolerance: 1e-7 },

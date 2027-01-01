@@ -31,6 +31,7 @@ static INFO: Info = Info {
         Field("energy_1", "J", "kinetic energy of the first mass and energy of its wall spring"),
         Field("energy_2", "J", "kinetic energy of the second mass and energy of its wall spring"),
     ],
+    renamed: &[],
     cases: &[
         Case { name: "beats", set: &[], tolerance: 1e-6 },
         Case { name: "unequal", set: &[("mass_2", "3 kg"), ("coupling", "7 N/m"), ("velocity_2", "0.4 m/s")], tolerance: 1e-6 },

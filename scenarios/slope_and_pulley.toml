@@ -1,0 +1,50 @@
+format = 1
+title = "Which load just moves a block up a slope?"
+model = "assembly.planar"
+
+[parameters]
+load = "2 kg"
+friction = 0.2
+
+[setup]
+[[setup.surface]]
+id = "slope"
+from = ["0 m", "0 m"]
+to = ["3.4641 m", "2 m"]
+
+[[setup.body]]
+id = "block"
+mass = "3 kg"
+size = ["0.4 m", "0.2 m"]
+on = "slope"
+along = "1.5 m"
+
+[[setup.body]]
+id = "weight"
+mass = "$load"
+position = ["3.8 m", "1 m"]
+
+[[setup.contact]]
+between = ["block", "slope"]
+friction = "$friction"
+
+[[setup.rope]]
+id = "rope"
+from = "block"
+to = "weight"
+over = [["3.4 m", "2.07846 m"], ["3.8 m", "2.07846 m"]]
+
+[[setup.measure]]
+name = "speed of the weight"
+of = "weight.vy"
+at = "end"
+
+[solver]
+duration = "0.5 s"
+
+# The weight stays where it is from 0.98 kg to 2.02 kg.
+[sweep]
+parameter = "load"
+from = "0.5 kg"
+to = "3 kg"
+steps = 51

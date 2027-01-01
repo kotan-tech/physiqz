@@ -248,6 +248,12 @@ fn summary_does_not_depend_on_sampling() {
 }
 
 #[test]
+fn renamed_parameters_still_work() {
+    let end = |p: &str| simulate("pendulum", p)["columns"][1]["values"][200].as_f64().unwrap();
+    assert_eq!(end("damping = \"0.3 1/s\""), end("damping_rate = \"0.3 1/s\""));
+}
+
+#[test]
 fn shipped_scenarios_run() {
     let mut count = 0;
     for file in std::fs::read_dir(concat!(env!("CARGO_MANIFEST_DIR"), "/scenarios")).unwrap() {

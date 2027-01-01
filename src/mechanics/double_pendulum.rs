@@ -35,6 +35,7 @@ static INFO: Info = Info {
         Field("x2", "m", "horizontal position of the lower mass"),
         Field("y2", "m", "height of the lower mass relative to the pivot"),
     ],
+    renamed: &[],
     cases: &[
         Case { name: "chaotic", set: &[], tolerance: 1e-6 },
         Case { name: "small swing", set: &[("angle_1", "2 deg"), ("angle_2", "-1 deg")], tolerance: 1e-6 },

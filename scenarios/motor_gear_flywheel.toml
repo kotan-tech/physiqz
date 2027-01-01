@@ -1,0 +1,52 @@
+format = 1
+title = "A motor starts a flywheel through a gear"
+model = "assembly.planar"
+
+[parameters]
+torque = "0.5 N m"
+
+[setup]
+gravity = "0 m/s^2"
+
+[[setup.body]]
+id = "pinion"
+mass = "0.4 kg"
+radius = "4 cm"
+position = ["0 m", "0 m"]
+
+[[setup.body]]
+id = "flywheel"
+mass = "12 kg"
+radius = "20 cm"
+position = ["24 cm", "0 m"]
+
+[[setup.hinge]]
+id = "axle_1"
+bodies = ["pinion"]
+at = ["0 m", "0 m"]
+
+[[setup.hinge]]
+id = "axle_2"
+bodies = ["flywheel"]
+at = ["24 cm", "0 m"]
+
+[[setup.contact]]
+between = ["pinion", "flywheel"]
+ignore = true
+
+[[setup.gear]]
+id = "mesh"
+bodies = ["pinion", "flywheel"]
+
+[[setup.motor]]
+id = "motor"
+bodies = ["pinion"]
+torque = "$torque"
+
+[[setup.torsion]]
+id = "bearing"
+bodies = ["flywheel"]
+damping = "0.05 N m s/rad"
+
+[solver]
+duration = "20 s"

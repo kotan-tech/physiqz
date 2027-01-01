@@ -1,0 +1,67 @@
+format = 1
+title = "Forces in a crank drive at constant speed"
+model = "assembly.planar"
+
+[parameters]
+speed = "300 rpm"
+
+[setup]
+[[setup.body]]
+id = "crank"
+mass = "2 kg"
+length = "0.1 m"
+position = ["0.05 m", "0 m"]
+
+[[setup.body]]
+id = "rod"
+mass = "0.6 kg"
+length = "0.3 m"
+position = ["0.25 m", "0 m"]
+
+[[setup.body]]
+id = "piston"
+mass = "0.8 kg"
+position = ["0.4 m", "0 m"]
+
+[[setup.hinge]]
+id = "main"
+bodies = ["crank"]
+at = ["0 m", "0 m"]
+
+[[setup.hinge]]
+id = "crank_pin"
+bodies = ["crank", "rod"]
+at = ["0.1 m", "0 m"]
+
+[[setup.hinge]]
+id = "piston_pin"
+bodies = ["rod", "piston"]
+at = ["0.4 m", "0 m"]
+
+[[setup.slider]]
+id = "cylinder"
+body = "piston"
+direction = "0 deg"
+
+[[setup.motor]]
+id = "motor"
+bodies = ["crank"]
+speed = "$speed"
+
+[[setup.contact]]
+between = ["crank", "piston"]
+ignore = true
+
+[[setup.measure]]
+name = "greatest force in the crank pin"
+of = "crank_pin.force"
+at = "max"
+
+[[setup.measure]]
+name = "greatest motor torque"
+of = "motor.torque"
+at = "max"
+
+[solver]
+duration = "0.4 s"
+samples = 401

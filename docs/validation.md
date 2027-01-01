@@ -1,6 +1,6 @@
 # Validation report
 
-physiqz 0.0.2, dopri5, rtol 1e-9. Errors are relative.
+physiqz 0.0.3, dopri5, rtol 1e-9. Errors are relative.
 
 | Model | Case | Checked against | Error | Tolerance | Result |
 |---|---|---|---|---|---|
@@ -61,5 +61,12 @@ physiqz 0.0.2, dopri5, rtol 1e-9. Errors are relative.
 | mechanics.rigid_body | symmetric top | angular momentum, lab y | 3.0e-8 | 1e-6 | pass |
 | mechanics.rigid_body | symmetric top | angular momentum, lab z | 4.2e-10 | 1e-6 | pass |
 | mechanics.rigid_body | symmetric top | quaternion norm | 1.6e-8 | 1e-6 | pass |
+| assembly.planar | thrown ball with drag and wind | mechanics.projectile | 6.5e-10 | 1e-6 | pass |
+| assembly.planar | block up and down a slope | mechanics.incline | 1.4e-15 | 1e-6 | pass |
+| assembly.planar | bouncing ball | mechanics.bouncing_ball | 9.9e-16 | 1e-6 | pass |
+| assembly.planar | driven oscillator with damping | mechanics.oscillator | 9.5e-9 | 1e-6 | pass |
+| assembly.planar | two masses between three springs | mechanics.coupled_oscillators | 1.9e-7 | 1e-6 | pass |
+| assembly.planar | pendulum over the top | mechanics.pendulum | 1.7e-6 | 1e-5 | pass |
+| assembly.planar | double pendulum | mechanics.double_pendulum | 3.0e-8 | 1e-5 | pass |
 
-57 checks, 0 failed
+64 checks, 0 failed

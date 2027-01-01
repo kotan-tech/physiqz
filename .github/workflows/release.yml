@@ -1,5 +1,5 @@
 name: Release
-run-name: "${{ github.ref_name }}: npm package, the engine in WebAssembly"
+run-name: "${{ github.ref_name }}: build problems from parts"
 
 on:
   push:

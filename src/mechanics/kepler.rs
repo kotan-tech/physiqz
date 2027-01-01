@@ -25,6 +25,7 @@ static INFO: Info = Info {
         Field("vy", "m/s", "velocity along y"),
     ],
     derived: &[Field("r", "m", "separation"), Field("speed", "m/s", "relative speed")],
+    renamed: &[],
     cases: &[
         Case { name: "Earth", set: &[], tolerance: 1e-6 },
         Case { name: "circular", set: &[("eccentricity", "0")], tolerance: 1e-6 },

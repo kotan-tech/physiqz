@@ -50,6 +50,14 @@ test("errors are exceptions and leave the engine usable", () => {
   assert.equal(engine.constants().c.value, 299792458);
 });
 
+test("setups", () => {
+  const source = engine.template("setup");
+  const r = engine.run(source);
+  assert.ok(Math.abs(r.summary.end_time - 0.99926) < 1e-4);
+  assert.equal(r.data.events.at(-1).kind, "stop");
+  assert.ok(engine.cores().length >= 2 && engine.quantities().length > 30);
+});
+
 test("browser entry point", async () => {
   const bytes = readFileSync(new URL("../physiqz.wasm", import.meta.url));
   const original = globalThis.fetch;

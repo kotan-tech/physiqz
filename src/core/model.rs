@@ -1,6 +1,7 @@
 //! The contract between the core and a branch of physics.
 
 use super::error::{err, hint, Error, Result};
+use super::problem::Name;
 use super::units::{parse_quantity, parse_unit, Dim};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -65,14 +66,14 @@ pub struct Field(pub &'static str, pub &'static str, pub &'static str);
 /// A single number that characterises a run.
 #[derive(Debug, Clone, PartialEq, serde::Serialize)]
 pub struct Scalar {
-    pub name: &'static str,
+    pub name: Name,
     pub value: f64,
-    pub unit: &'static str,
-    pub description: &'static str,
+    pub unit: Name,
+    pub description: Name,
 }
 
 pub fn scalar(name: &'static str, value: f64, unit: &'static str, description: &'static str) -> Scalar {
-    Scalar { name, value, unit, description }
+    Scalar { name: name.into(), value, unit: unit.into(), description: description.into() }
 }
 
 /// Everything the documentation, the CLI and a graphical front end show about a model.
@@ -88,6 +89,8 @@ pub struct Info {
     /// Further columns computed from the state.
     pub derived: &'static [Field],
     pub cases: &'static [Case],
+    /// Former names of parameters, still read: (old, new).
+    pub renamed: &'static [(&'static str, &'static str)],
 }
 
 /// A validation case: parameters that differ from the defaults, and the largest relative error
@@ -229,6 +232,7 @@ pub fn resolve<'a>(
 }
 
 pub fn param_index(info: &Info, name: &str) -> Result<usize> {
+    let name = info.renamed.iter().find(|r| r.0 == name).map_or(name, |r| r.1);
     info.params.iter().position(|p| p.name == name).ok_or_else(|| {
         let names = info.params.iter().map(|p| p.name);
         Error(format!("{} has no parameter '{name}'{}", info.id, hint(name, names)))

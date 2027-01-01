@@ -1,0 +1,36 @@
+format = 1
+title = "At which angle does the rope of a swing break?"
+model = "assembly.planar"
+
+[parameters]
+strength = "20 N"
+
+[setup]
+[[setup.surface]]
+id = "floor"
+from = ["-10 m", "-1.5 m"]
+to = ["10 m", "-1.5 m"]
+
+[[setup.body]]
+id = "stone"
+mass = "1 kg"
+radius = "0.05 m"
+position = ["1 m", "0 m"]
+
+[[setup.rope]]
+id = "rope"
+from = ["0 m", "0 m"]
+to = "stone"
+strength = "$strength"
+
+[[setup.measure]]
+name = "landing place"
+of = "stone.x"
+at = "end"
+
+[[setup.stop]]
+when = "stone.y"
+below = "-1.449 m"
+
+[solver]
+duration = "3 s"

@@ -19,7 +19,7 @@ static INFO: Info = Info {
         Param { name: "gravity", default: "9.80665 m/s^2", range: Range::Positive, doc: "gravitational acceleration" },
         Param { name: "angle", default: "60 deg", range: Range::Between(-PI, PI), doc: "initial angle from the vertical" },
         Param { name: "angular_velocity", default: "0 rad/s", range: Range::Any, doc: "initial angular velocity" },
-        Param { name: "damping", default: "0 1/s", range: Range::NonNegative, doc: "damping rate b" },
+        Param { name: "damping_rate", default: "0 1/s", range: Range::NonNegative, doc: "damping rate b" },
         Param { name: "drive", default: "0 rad/s^2", range: Range::Any, doc: "amplitude of the driving angular acceleration A" },
         Param { name: "drive_frequency", default: "2 rad/s", range: Range::NonNegative, doc: "angular frequency of the drive" },
     ],
@@ -28,6 +28,7 @@ static INFO: Info = Info {
         Field("omega", "rad/s", "angular velocity"),
     ],
     derived: &[Field("x", "m", "horizontal position"), Field("y", "m", "height relative to the pivot")],
+    renamed: &[("damping", "damping_rate")],
     cases: &[
         Case { name: "small swing", set: &[("angle", "1 deg")], tolerance: 1e-6 },
         Case { name: "60 degrees", set: &[], tolerance: 1e-6 },

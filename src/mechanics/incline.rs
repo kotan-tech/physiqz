@@ -27,6 +27,7 @@ static INFO: Info = Info {
     ],
     states: &[Field("s", "m", "distance up the plane"), Field("v", "m/s", "velocity up the plane")],
     derived: &[Field("a", "m/s^2", "acceleration up the plane")],
+    renamed: &[],
     cases: &[
         Case { name: "slides back", set: &[], tolerance: 1e-12 },
         Case { name: "comes to rest", set: &[("static_friction", "0.8"), ("kinetic_friction", "0.6")], tolerance: 1e-12 },

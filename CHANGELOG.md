@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.0.3
+
+- Setups: build a problem from parts (`model = "assembly.planar"`): boxes, discs, rods and points;
+  surfaces, ropes, pulleys, springs, rods, hinges, sliders, welds, gears, belts, motors, forces and
+  drag; static and kinetic friction, impacts, ropes that go slack, connections that break.
+  See `docs/setups.md` and `pqz new setup`.
+- Common ground for all cores to come: one dictionary of quantities (`pqz quantities`), one owner
+  for each law (`pqz cores`), and checks of cores against each other in `pqz validate`.
+- `Problem` is the common interface of models and setups for runs, sweeps and uncertainties.
+- Events have a machine-readable `kind` and the `parts` involved.
+- Pendulum: `damping` is now `damping_rate`, because `damping` means kg/s everywhere. The old name
+  still works.
+
 ## 0.0.2
 
 - npm package: the same engine compiled to WebAssembly, for Node.js and browsers, with type

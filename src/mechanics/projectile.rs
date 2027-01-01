@@ -35,6 +35,7 @@ static INFO: Info = Info {
         Field("vy", "m/s", "vertical velocity"),
     ],
     derived: &[Field("speed", "m/s", "speed over the ground")],
+    renamed: &[],
     cases: &[
         Case { name: "ground launch", set: &[], tolerance: 1e-12 },
         Case { name: "from a cliff, downwards", set: &[("height", "100 m"), ("angle", "-30 deg")], tolerance: 1e-12 },
