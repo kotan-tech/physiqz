@@ -1,0 +1,57 @@
+format = 1
+title = "A capacitor is charged through a resistor and lights a lamp"
+model = "circuit.lumped"
+
+# Values with a name can be swept, varied and given an uncertainty. Use them below as "$name".
+[parameters]
+resistance = "100 ohm"
+
+# Parts meet where their nodes have the same name. "ground" is at 0 V.
+[setup]
+
+[[setup.battery]]
+id = "battery"
+plus = "a"
+minus = "ground"
+voltage = "9 V"
+resistance = "0.5 ohm"          # inside the battery
+
+[[setup.switch]]                # closes after 0.1 s and opens again after 3 s
+id = "charge"
+from = "a"
+to = "b"
+closed = false
+at = ["0.1 s", "3 s"]
+
+[[setup.resistor]]
+id = "resistor"
+from = "b"
+to = "c"
+resistance = "$resistance"
+
+[[setup.capacitor]]
+id = "capacitor"
+from = "c"
+to = "ground"
+capacitance = "10 mF"
+
+[[setup.switch]]
+id = "flash"
+from = "c"
+to = "d"
+at = ["3.5 s"]
+
+[[setup.lamp]]
+id = "lamp"
+from = "d"
+to = "ground"
+voltage = "9 V"                 # at this voltage it takes this power
+power = "1 W"
+
+[[setup.measure]]
+name = "hottest"
+of = "lamp.temperature"
+at = "max"                      # start, end, min, max, mean or rms
+
+[solver]
+duration = "5 s"

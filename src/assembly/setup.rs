@@ -6,11 +6,10 @@ use super::run;
 use super::world::*;
 use crate::core::constants::G_N;
 use crate::core::error::{err, hint, Error, Result};
-use crate::core::model::Range;
+use crate::core::parts::{self, check_id, Values};
 use crate::core::problem::{Parameter, Problem};
 use crate::core::scenario::{Scenario, Value};
 use crate::core::sim::{Run, Settings};
-use crate::core::units::{parse_quantity, parse_unit, Dim, Quantity};
 use serde::Deserialize;
 
 type Point = [Value; 2];
@@ -159,62 +158,10 @@ pub struct SetupProblem {
     text: SetupText,
 }
 
-/// Values of the named parameters while a world is built.
-struct Values<'a> {
-    parameters: &'a [Parameter],
-    p: &'a [f64],
-}
-
 const M: &str = "m";
 
-impl Values<'_> {
-    fn get(&self, value: &Value, unit: &str, what: &str) -> Result<f64> {
-        let want = parse_unit(unit).expect("a unit of the engine").dim;
-        let (x, dim) = match value {
-            Value::Text(s) if s.contains('$') => {
-                let s = s.trim();
-                let (sign, name) = s.strip_prefix("-$").map_or((1.0, s.trim_start_matches('$')), |n| (-1.0, n));
-                let names = || self.parameters.iter().map(|p| p.name.as_ref());
-                match self.parameters.iter().position(|p| p.name == name) {
-                    Some(i) => (sign * self.p[i], self.parameters[i].dim),
-                    None => return err(format!("{what}: '{s}' is not a parameter{}", hint(name, names()))),
-                }
-            }
-            _ => {
-                let q = parse_quantity(&value.text()).map_err(|e| Error(format!("{what}: {e}")))?;
-                if q.sigma > 0.0 {
-                    return err(format!("{what}: give uncertain values a name in [parameters]"));
-                }
-                (q.value, q.dim)
-            }
-        };
-        // A bare 0 is the same in every unit.
-        if dim != want && !(x == 0.0 && dim == Dim::NONE) {
-            return err(format!("{what}: '{}' has the dimension {}, expected {}", value.text(), dim.si(), want.si()));
-        }
-        Ok(x)
-    }
-
-    fn or(&self, value: &Option<Value>, unit: &str, default: f64, what: &str) -> Result<f64> {
-        value.as_ref().map_or(Ok(default), |x| self.get(x, unit, what))
-    }
-
-    /// A value that must be greater than 0 (`strict`) or at least 0.
-    fn positive(&self, value: &Value, unit: &str, strict: bool, what: &str) -> Result<f64> {
-        let x = self.get(value, unit, what)?;
-        if x < 0.0 || (strict && x == 0.0) {
-            return err(format!("{what} must be {}", if strict { "greater than 0" } else { "0 or greater" }));
-        }
-        Ok(x)
-    }
-
-    fn not_negative(&self, value: &Option<Value>, unit: &str, default: f64, what: &str) -> Result<f64> {
-        value.as_ref().map_or(Ok(default), |x| self.positive(x, unit, false, what))
-    }
-
-    fn vector(&self, p: &Point, unit: &str, what: &str) -> Result<V> {
-        Ok(v(self.get(&p[0], unit, what)?, self.get(&p[1], unit, what)?))
-    }
+fn vector(n: &Values, p: &Point, unit: &str, what: &str) -> Result<V> {
+    n.vector(p, unit, what).map(|[x, y]| v(x, y))
 }
 
 impl SetupProblem {
@@ -224,26 +171,9 @@ impl SetupProblem {
         };
         let text: SetupText =
             serde_json::from_value(setup.clone()).map_err(|e| Error(format!("setup: {e}")))?;
-        let mut parameters = Vec::new();
-        for (name, value) in &scenario.parameters {
-            if !name.chars().all(|c| c.is_alphanumeric() || c == '_') {
-                return err(format!("parameter '{name}': use letters, digits and _ only"));
-            }
-            let q: Quantity =
-                parse_quantity(&value.text()).map_err(|e| Error(format!("parameter '{name}': {e}")))?;
-            parameters.push(Parameter {
-                name: name.clone().into(),
-                unit: unit_of(&value.text(), q.dim),
-                dim: q.dim,
-                value: q.value,
-                sigma: q.sigma,
-                range: Range::Any,
-                doc: "".into(),
-            });
-        }
         let problem = SetupProblem {
             title: scenario.title.clone().unwrap_or_else(|| super::CORE.title.into()),
-            parameters,
+            parameters: parts::parameters(scenario)?,
             text,
         };
         problem.build(&problem.values())?;
@@ -252,16 +182,6 @@ impl SetupProblem {
 
     fn build(&self, p: &[f64]) -> Result<World> {
         Builder { n: Values { parameters: &self.parameters, p }, s: &self.text }.build()
-    }
-}
-
-/// SI unit for display: as written where that is SI already.
-fn unit_of(text: &str, dim: Dim) -> String {
-    let unit = text.trim_start_matches(|c: char| !c.is_alphabetic() && c != '%');
-    match parse_unit(unit) {
-        Ok(u) if !unit.is_empty() && u.factor == 1.0 && u.dim == dim => unit.into(),
-        Ok(_) if unit == "deg" => "rad".into(),
-        _ => dim.si(),
     }
 }
 
@@ -317,7 +237,7 @@ impl Builder<'_> {
             u: vec![0.0; 3],
         };
         for x in &s.surface {
-            let (a, b) = (n.vector(&x.from, M, &x.id)?, n.vector(&x.to, M, &x.id)?);
+            let (a, b) = (vector(n, &x.from, M, &x.id)?, vector(n, &x.to, M, &x.id)?);
             let length = (b - a).norm();
             if length == 0.0 {
                 return err(format!("surface '{}' has no length", x.id));
@@ -359,9 +279,7 @@ impl Builder<'_> {
 
     /// Ids are used in the names of results and must be different.
     fn fresh(&self, w: &World, id: &str) -> Result<String> {
-        if id.is_empty() || id.chars().any(|c| c.is_whitespace() || c.is_control() || ".@|<>=$'\"{}[],;#".contains(c)) {
-            return err(format!("'{id}' is no valid id: no spaces and none of . @ | < > = $ ' \" {{ }} [ ] , ; #"));
-        }
+        check_id(id)?;
         let taken = w.bodies.iter().map(|b| &b.id).chain(w.links.iter().map(|l| &l.id));
         let taken = taken.chain(w.pulls.iter().map(|l| &l.id)).chain(w.ropes.iter().map(|l| &l.id));
         if id == "energy" || taken.into_iter().any(|t| t == id) {
@@ -379,10 +297,10 @@ impl Builder<'_> {
     fn anchor(&self, w: &World, p: &Place, what: &str) -> Result<Anchor> {
         Ok(match p {
             Place::Body(id) => Anchor { body: self.find(w, id, what)?, at: v(0.0, 0.0) },
-            Place::Space(p) => Anchor { body: GROUND, at: self.n.vector(p, M, what)? },
+            Place::Space(p) => Anchor { body: GROUND, at: vector(&self.n, p, M, what)? },
             Place::On { body, at } => {
                 let body = self.find(w, body, what)?;
-                let at = self.n.vector(at, M, what)?;
+                let at = vector(&self.n, at, M, what)?;
                 if !w.bodies[body].turns && !w.bodies[body].fixed && at.norm() > 0.0 {
                     return err(format!("{what}: '{}' is a point and has no other points", w.bodies[body].id));
                 }
@@ -454,7 +372,7 @@ impl Builder<'_> {
         }
         let mut angle = n.or(&x.angle, "rad", 0.0, &say("angle"))?;
         let position = match (&x.position, &x.on) {
-            (Some(p), None) => n.vector(p, M, &say("position"))?,
+            (Some(p), None) => vector(n, p, M, &say("position"))?,
             (None, Some(surface)) => {
                 let i = self.find(w, surface, &say("on"))?;
                 let Some((start, normal, _)) = w.bodies[i].sides.first().copied() else {
@@ -473,7 +391,7 @@ impl Builder<'_> {
         if x.along.is_some() && x.on.is_none() {
             return err(say("'along' goes with 'on'"));
         }
-        let speed = x.velocity.as_ref().map_or(Ok(v(0.0, 0.0)), |p| n.vector(p, "m/s", &say("velocity")))?;
+        let speed = x.velocity.as_ref().map_or(Ok(v(0.0, 0.0)), |p| vector(n, p, "m/s", &say("velocity")))?;
         let spin = n.or(&x.angular_velocity, "rad/s", 0.0, &say("angular_velocity"))?;
         if spin != 0.0 && !b.turns {
             return err(say("a point cannot turn; give it an extent or an inertia"));
@@ -548,7 +466,7 @@ impl Builder<'_> {
             let id = self.fresh(w, &x.id)?;
             let what = format!("hinge '{id}'");
             let (a, b) = self.two(w, &x.bodies, &what)?;
-            let p = n.vector(&x.at, M, &what)?;
+            let p = vector(n, &x.at, M, &what)?;
             for body in [a, b] {
                 let d = (p - v(q[3 * body], q[3 * body + 1])).norm();
                 if !w.bodies[body].turns && !w.bodies[body].fixed && d > 1e-9 {
@@ -641,8 +559,8 @@ impl Builder<'_> {
             let what = format!("force '{id}'");
             let item = Pull::Force {
                 on: self.anchor(w, &x.on, &what)?,
-                force: n.vector(&x.force, "N", &what)?,
-                frequency: n.or(&x.frequency, "rad/s", 0.0, &format!("{what}, frequency"))?,
+                force: vector(n, &x.force, "N", &what)?,
+                frequency: x.frequency.as_ref().map_or(Ok(0.0), |f| n.frequency(f, &format!("{what}, frequency")))?,
                 phase: n.or(&x.phase, "rad", 0.0, &format!("{what}, phase"))?,
             };
             w.pulls.push(Named { id, item, strength: f64::INFINITY });
@@ -658,7 +576,7 @@ impl Builder<'_> {
                 body,
                 linear: n.not_negative(&x.damping, "kg/s", 0.0, &format!("{what}, damping"))?,
                 quadratic: density * cd * area / 2.0,
-                wind: x.wind.as_ref().map_or(Ok(v(0.0, 0.0)), |p| n.vector(p, "m/s", &format!("{what}, wind")))?,
+                wind: x.wind.as_ref().map_or(Ok(v(0.0, 0.0)), |p| vector(n, p, "m/s", &format!("{what}, wind")))?,
             };
             w.pulls.push(Named { id, item, strength: f64::INFINITY });
         }

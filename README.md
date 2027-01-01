@@ -12,7 +12,8 @@ the command line, from Python, from JavaScript, or as a Rust library.
   carries its scenario and the version that produced it.
 
 It simulates classical mechanics, including setups that you build from parts: bodies, slopes, ropes
-and pulleys, springs, hinges, gears and motors. It solves textbook problems step by step in more
+and pulleys, springs, hinges, gears and motors; and electric circuits with sources, capacitors,
+coils, lamps, diodes, transistors, amplifiers and motors. It solves textbook problems step by step in more
 than 300 topics: mechanics, waves, heat, electricity and magnetism, light and modern physics.
 Simulations of the other branches are planned.
 
@@ -41,6 +42,7 @@ pqz run throw.toml -o throw.csv              # save the data (.csv or .json)
 pqz sweep pendulum --over angle --from "1 deg" --to "170 deg" --steps 30
 pqz uncertainty pendulum --set length="0.752 +/- 0.001 m"
 pqz new setup -o my.toml                     # build a problem from parts
+pqz new circuit -o my.toml                   # the same for electric circuits
 pqz solve projectile --find "angle=0 deg..90 deg" --target "range=30 m"
 pqz optimize projectile --maximize range --find "angle=5 deg..85 deg"
 pqz map scenarios/slide_or_stay.toml -o map.svg         # what happens where
@@ -94,6 +96,24 @@ Photoelectric effect
 
 Any quantity of a topic can be given or asked, and you can add your own equations. See
 [Textbook problems](https://github.com/bayramkotan/physiqz/blob/main/docs/problems.md).
+
+## Build an electric circuit
+
+```toml
+format = 1
+model = "circuit"
+
+[setup]
+battery = [{ id = "battery", plus = "a", minus = "ground", voltage = "9 V" }]
+resistor = [{ id = "R", from = "a", to = "b", resistance = "1 kohm" }]
+capacitor = [{ id = "C", from = "b", to = "ground", capacitance = "100 uF" }]
+
+[solver]
+duration = "0.5 s"
+```
+
+Parts meet where their nodes have the same name. See
+[Circuits](https://github.com/bayramkotan/physiqz/blob/main/docs/circuits.md).
 
 ## Build your own setup
 
@@ -251,6 +271,7 @@ pqz problem lens -g "fo=10 cm" -g "po=30 cm" -f qi --lang tr   # adım adım ç�
 pqz practice lens --lang tr              # yeni sayılarla alıştırma
 pqz validate                             # bütün çekirdekleri denetle
 pqz update                               # güncelle
+pqz new circuit -o devre.toml            # elektrik devresi kur
 pqz shortcut                             # menüye ve masaüstüne kısayol oluştur
 ```
 

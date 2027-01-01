@@ -26,9 +26,9 @@ struct Cli {
 enum Command {
     /// List the models, or describe one
     Models { model: Option<String> },
-    /// Write a scenario file with every parameter of a model, or an example setup
+    /// Write a scenario file with every parameter of a model, or an example of a setup or circuit
     New {
-        /// Name of a model, or 'setup' for an assembly of parts
+        /// Name of a model, 'setup' for an assembly of bodies, or 'circuit'
         model: String,
         /// File to create; printed if omitted
         #[arg(short, long)]

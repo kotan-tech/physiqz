@@ -54,11 +54,15 @@ pub fn model(id: &str) -> Result<Value> {
     Ok(describe(find(&models(), id)?))
 }
 
-/// A scenario file to start from, for a model or, with `setup`, for an assembly.
+/// A scenario file to start from, for a model or, with `setup` or `circuit`, for something put together from parts.
 pub fn template(id: &str) -> Result<String> {
     #[cfg(feature = "assembly")]
     if ["setup", "assembly", crate::assembly::ID].contains(&id) {
         return Ok(crate::assembly::TEMPLATE.into());
+    }
+    #[cfg(feature = "circuit")]
+    if ["circuit", crate::circuit::ID].contains(&id) {
+        return Ok(crate::circuit::TEMPLATE.into());
     }
     Ok(scenario_template(find(&models(), id)?.info()))
 }

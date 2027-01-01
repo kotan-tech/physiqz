@@ -220,8 +220,10 @@ pub fn resolve<'a>(
                 spec.default
             ));
         }
-        values[i] = q.value;
-        sigmas[i] = q.sigma;
+        // Hertz counts whole cycles, the parameter radians.
+        let turn = if spec.si_unit() == "rad/s" && text.trim_end().ends_with("Hz") { std::f64::consts::TAU } else { 1.0 };
+        values[i] = q.value * turn;
+        sigmas[i] = q.sigma * turn;
     }
     for (spec, v) in info.params.iter().zip(&values) {
         if !spec.range.contains(*v) {

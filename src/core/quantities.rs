@@ -52,11 +52,11 @@ pub const QUANTITIES: &[Quantity] = quantities![
     "area", "m^2", "area";
     "density", "kg/m^3", "mass per volume";
     "kinetic", "J", "kinetic energy";
-    "potential", "J", "potential energy, zero at the start of a run or as the core states";
-    "heat", "J", "mechanical energy turned into heat since the start, never decreasing";
-    "supplied", "J", "energy fed in by outside forces and motors since the start";
+    "potential", "J", "potential energy, also of electric and magnetic fields, zero at the start of a run or as the core states";
+    "heat", "J", "mechanical or electric energy turned into heat since the start, never decreasing";
+    "supplied", "J", "energy fed in by outside forces, motors and electric sources since the start";
     "energy", "J", "energy";
-    "frequency", "rad/s", "angular frequency";
+    "frequency", "rad/s", "angular frequency; where a value is written in Hz it counts cycles and is converted";
     "period", "s", "duration of one cycle";
     "temperature", "K", "absolute temperature";
     "pressure", "Pa", "absolute pressure";
@@ -64,6 +64,10 @@ pub const QUANTITIES: &[Quantity] = quantities![
     "voltage", "V", "electric potential difference";
     "current", "A", "electric current, in the direction of positive charge";
     "charge", "C", "electric charge";
+    "power", "W", "energy per unit of time; of a part, what it takes in from the rest";
+    "resistance", "ohm", "voltage per current, never negative";
+    "capacitance", "F", "charge per voltage";
+    "inductance", "H", "magnetic flux linkage per current";
 ];
 
 pub fn find(name: &str) -> Option<&'static Quantity> {

@@ -1,0 +1,22 @@
+format = 1
+title = "Which load takes the most power from a battery?"
+model = "circuit"
+
+[parameters]
+load = "1 ohm"
+
+[setup]
+battery = [{ id = "battery", plus = "a", minus = "ground", voltage = "9 V", resistance = "1.5 ohm" }]
+resistor = [{ id = "load", from = "a", to = "ground", resistance = "$load" }]
+measure = [{ name = "power", of = "load.power", at = "end" }]
+
+[sweep]
+parameter = "load"
+from = "0.1 ohm"
+to = "20 ohm"
+steps = 41
+spacing = "log"
+
+[solver]
+duration = "1 ms"
+samples = 2

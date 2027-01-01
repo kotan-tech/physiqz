@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.7
+
+- New core: electric circuits (`model = "circuit"`, `pqz new circuit`). Batteries and alternating,
+  square, triangle and sawtooth sources, resistors, potentiometers, capacitors, coils, transformers,
+  switches, fuses, filament lamps, diodes, light-emitting and Zener diodes, transistors, MOSFETs,
+  operational amplifiers, motors and meters. Each run keeps an account of its energy, sparks
+  included. Sweeps, solving, optimising, maps and fitting work on circuits as on everything else.
+  See `docs/circuits.md`.
+- Measures of a circuit can also be the mean or the rms value over the run.
+- `frequency` and other angular values written in Hz now count whole cycles. Before, "50 Hz" was
+  taken as 50 rad/s.
+- Each branch is a module of its own and can be left out when physiqz is built as a library:
+  features `mechanics`, `assembly`, `circuit`, `problems`.
+
 ## 0.0.6
 
 - `pqz shortcut` creates a shortcut in the menu and on the desktop, on Linux, Windows and macOS,

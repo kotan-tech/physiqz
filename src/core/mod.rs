@@ -6,6 +6,7 @@ pub mod draw;
 pub mod error;
 pub mod model;
 pub mod ode;
+pub mod parts;
 pub mod ports;
 pub mod problem;
 pub mod quantities;

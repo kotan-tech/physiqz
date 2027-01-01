@@ -130,6 +130,8 @@ pub fn validate() -> Result<Vec<Check>> {
     let mut checks: Vec<Check> = OVERLAPS.iter().map(check).collect::<Result<_>>()?;
     #[cfg(feature = "problems")]
     checks.extend(FORMULAS.iter().map(formula).collect::<Result<Vec<_>>>()?);
+    #[cfg(all(feature = "problems", feature = "circuit"))]
+    checks.extend(CIRCUITS.iter().map(formula).collect::<Result<Vec<_>>>()?);
     Ok(checks)
 }
 
@@ -174,6 +176,35 @@ const FORMULAS: &[Formula] = &[
         problem: "topic = 'projectile_height'\nfind = 'vy'\ngiven = { v0 = '20 m/s', theta0 = '45 deg', t = '2 s' }",
         scenario: "format = 1\nmodel = 'projectile'\n[parameters]\nspeed = '20 m/s'\nangle = '45 deg'\nheight = '30 m'\n[solver]\nduration = '2 s'",
         column: "vy",
+    },
+];
+
+/// The same for circuits.
+#[cfg(all(feature = "problems", feature = "circuit"))]
+const CIRCUITS: &[Formula] = &[
+    Formula {
+        name: "capacitor on a battery",
+        problem: "topic = 'rc_charge'\nfind = 'Ie'\ngiven = { emf = '12 V', C = '5 uF', Re_ = '8e5 ohm', t = '4 s' }",
+        scenario: "format = 1\nmodel = 'circuit.lumped'\n[setup]\nbattery = [{ id = 'U', plus = 'a', minus = 'ground', voltage = '12 V' }]\nresistor = [{ id = 'R', from = 'a', to = 'b', resistance = '8e5 ohm' }]\ncapacitor = [{ id = 'C', from = 'b', to = 'ground', capacitance = '5 uF' }]\n[solver]\nduration = '4 s'",
+        column: "R.current",
+    },
+    Formula {
+        name: "coil on a battery",
+        problem: "topic = 'rl'\nfind = 'Ie'\ngiven = { emf = '12 V', Lm = '30 mH', Re_ = '6 ohm', t = '2 ms' }",
+        scenario: "format = 1\nmodel = 'circuit.lumped'\n[setup]\nbattery = [{ id = 'U', plus = 'a', minus = 'ground', voltage = '12 V' }]\nresistor = [{ id = 'R', from = 'a', to = 'b', resistance = '6 ohm' }]\ncoil = [{ id = 'L', from = 'b', to = 'ground', inductance = '30 mH' }]\n[solver]\nduration = '2 ms'",
+        column: "L.current",
+    },
+    Formula {
+        name: "battery with a load",
+        problem: "topic = 'battery'\nfind = 'P_out'\ngiven = { emf = '12 V', r_in = '0.05 ohm', Re_ = '3 ohm' }",
+        scenario: "format = 1\nmodel = 'circuit.lumped'\n[setup]\nbattery = [{ id = 'U', plus = 'a', minus = 'ground', voltage = '12 V', resistance = '0.05 ohm' }]\nresistor = [{ id = 'R', from = 'a', to = 'ground', resistance = '3 ohm' }]\n[solver]\nduration = '1 s'",
+        column: "R.power",
+    },
+    Formula {
+        name: "two batteries in two loops",
+        problem: "topic = 'kirchhoff'\nfind = 'Ie3'\ngiven = { emf1 = '10 V', emf2 = '20 V', R1 = '2 ohm', R2 = '4 ohm', R3 = '6 ohm' }",
+        scenario: "format = 1\nmodel = 'circuit.lumped'\n[setup]\nbattery = [{ id = 'U1', plus = 'a', minus = 'ground', voltage = '10 V', resistance = '2 ohm' }, { id = 'U2', plus = 'a', minus = 'ground', voltage = '20 V', resistance = '4 ohm' }]\nresistor = [{ id = 'R', from = 'a', to = 'ground', resistance = '6 ohm' }]\n[solver]\nduration = '1 s'",
+        column: "R.current",
     },
 ];
 

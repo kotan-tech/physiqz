@@ -1,6 +1,6 @@
 # Validation report
 
-physiqz 0.0.6, dopri5, rtol 1e-9. Errors are relative.
+physiqz 0.0.7, dopri5, rtol 1e-9. Errors are relative.
 
 | Model | Case | Checked against | Error | Tolerance | Result |
 |---|---|---|---|---|---|
@@ -72,5 +72,9 @@ physiqz 0.0.6, dopri5, rtol 1e-9. Errors are relative.
 | problems | block sliding down a slope | mechanics.incline | 2.8e-16 | 1e-6 | pass |
 | problems | spring and mass | mechanics.oscillator | 1.7e-9 | 1e-6 | pass |
 | problems | ball thrown from a height | mechanics.projectile | 4.9e-16 | 1e-6 | pass |
+| problems | capacitor on a battery | circuit.lumped | 5.0e-13 | 1e-6 | pass |
+| problems | coil on a battery | circuit.lumped | 4.1e-13 | 1e-6 | pass |
+| problems | battery with a load | circuit.lumped | 3.1e-16 | 1e-6 | pass |
+| problems | two batteries in two loops | circuit.lumped | 0.0e0 | 1e-6 | pass |
 
-68 checks, 0 failed
+72 checks, 0 failed

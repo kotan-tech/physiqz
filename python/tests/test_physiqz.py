@@ -121,7 +121,7 @@ def test_setup_from_python():
     assert physiqz.run(source)["b.vy"][-1] == pytest.approx(9.80665 / 2 * 0.5)
     assert physiqz.run(source, m="3 kg")["b.vy"][-1] == pytest.approx(0, abs=1e-12)
     assert "[setup]" in physiqz.template("setup")
-    assert {c["id"] for c in physiqz.cores()} == {"assembly", "mechanics", "problems"}
+    assert {c["id"] for c in physiqz.cores()} == {"assembly", "circuit", "mechanics", "problems"}
     assert any(q["name"] == "tension" for q in physiqz.quantities())
 
 

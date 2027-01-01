@@ -1,0 +1,28 @@
+format = 1
+title = "Mains to direct voltage: transformer, bridge and capacitor"
+model = "circuit"
+
+[parameters]
+smoothing = "2200 uF"
+load = "50 ohm"
+
+[setup]
+source = [{ id = "mains", plus = "p", minus = "q", voltage = "325 V", frequency = "50 Hz" }]
+transformer = [{ id = "transformer", primary = ["p", "q"], secondary = ["a", "b"], ratio = 0.05, resistance = ["20 ohm", "0.3 ohm"] }]
+diode = [
+  { id = "D1", from = "a", to = "plus", voltage = "0.9 V", current = "1 A" },
+  { id = "D2", from = "b", to = "plus", voltage = "0.9 V", current = "1 A" },
+  { id = "D3", from = "ground", to = "a", voltage = "0.9 V", current = "1 A" },
+  { id = "D4", from = "ground", to = "b", voltage = "0.9 V", current = "1 A" },
+]
+capacitor = [{ id = "C", from = "plus", to = "ground", capacitance = "$smoothing" }]
+resistor = [{ id = "load", from = "plus", to = "ground", resistance = "$load" }]
+measure = [
+  { name = "mean voltage", of = "load.voltage", at = "mean" },
+  { name = "greatest current in a diode", of = "D1.current", at = "max" },
+]
+
+[solver]
+duration = "0.2 s"
+samples = 801
+rtol = 1e-7

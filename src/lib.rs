@@ -3,7 +3,7 @@
 //! Layers, from the bottom up:
 //!
 //! * [`core`]: units, constants, solvers, scenarios and analyses. Knows no branch of physics.
-//! * Cores: one module each, now [`assembly`] and the single problems in [`mechanics`]. A core
+//! * Cores: one module each, now [`assembly`], [`circuit`] and the single problems in [`mechanics`]. A core
 //!   depends on `core` only, never on another one. Each law of nature belongs to one of them; what
 //!   they exchange goes through `core::ports` in the units and signs of `core::quantities`.
 //! * [`problems`]: formulas of every branch as data, and a solver that shows each step.
@@ -13,6 +13,8 @@
 pub mod api;
 #[cfg(feature = "assembly")]
 pub mod assembly;
+#[cfg(feature = "circuit")]
+pub mod circuit;
 #[cfg(feature = "cli")]
 pub mod cli;
 pub mod core;
@@ -56,6 +58,8 @@ pub fn cores() -> Vec<CoreInfo> {
         mechanics::CORE,
         #[cfg(feature = "assembly")]
         assembly::CORE,
+        #[cfg(feature = "circuit")]
+        circuit::CORE,
         #[cfg(feature = "problems")]
         problems::CORE,
     ]
@@ -67,11 +71,15 @@ pub fn problem(scenario: &Scenario) -> Result<Box<dyn Problem>> {
     if scenario.model == assembly::ID || scenario.model == "assembly" {
         return assembly::problem(scenario);
     }
+    #[cfg(feature = "circuit")]
+    if scenario.model == circuit::ID || scenario.model == "circuit" {
+        return circuit::problem(scenario);
+    }
     let all = models();
     match core::model::find(&all, &scenario.model) {
         Ok(m) => Ok(Box::new(ModelProblem::new(m, scenario)?)),
-        Err(Error(e)) if cfg!(feature = "assembly") && !e.contains("mean") => {
-            Err(Error(format!("{e}{}", hint(&scenario.model, ["assembly"]))))
+        Err(Error(e)) if !e.contains("mean") => {
+            Err(Error(format!("{e}{}", hint(&scenario.model, cores().iter().filter(|c| c.id != "problems").map(|c| c.id)))))
         }
         Err(e) => Err(e),
     }

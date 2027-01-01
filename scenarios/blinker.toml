@@ -1,0 +1,32 @@
+format = 1
+title = "Two transistors blink in turn"
+model = "circuit"
+
+[parameters]
+base = "47 kohm"
+
+[setup]
+battery = [{ id = "battery", plus = "p", minus = "ground", voltage = "9 V" }]
+resistor = [
+  { id = "R1", from = "x", to = "c1", resistance = "470 ohm" },
+  { id = "R2", from = "p", to = "b2", resistance = "$base" },
+  { id = "R3", from = "p", to = "b1", resistance = "$base" },
+  { id = "R4", from = "y", to = "c2", resistance = "470 ohm" },
+]
+diode = [
+  { id = "red", from = "p", to = "x", voltage = "1.9 V", current = "20 mA" },
+  { id = "green", from = "p", to = "y", voltage = "2.2 V", current = "20 mA" },
+]
+capacitor = [
+  { id = "C1", from = "c1", to = "b2", capacitance = "10 uF", voltage = "1 V" },
+  { id = "C2", from = "c2", to = "b1", capacitance = "10 uF" },
+]
+transistor = [
+  { id = "T1", base = "b1", collector = "c1", emitter = "ground" },
+  { id = "T2", base = "b2", collector = "c2", emitter = "ground" },
+]
+
+[solver]
+duration = "4 s"
+samples = 801
+rtol = 1e-7

@@ -2,7 +2,7 @@
 members = ["python", "wasm"]
 
 [workspace.package]
-version = "0.0.6"
+version = "0.0.7"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/bayramkotan/physiqz"
@@ -21,9 +21,10 @@ categories = ["science", "simulation", "command-line-utilities"]
 include = ["src/**", "tests/*.rs", "scenarios/*.toml", "README.md", "LICENSE", "CHANGELOG.md"]
 
 [features]
-default = ["mechanics", "assembly", "problems", "cli"]
+default = ["mechanics", "assembly", "circuit", "problems", "cli"]
 mechanics = []
 assembly = []
+circuit = []
 problems = []
 cli = ["dep:clap", "problems"]
 
