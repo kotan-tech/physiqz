@@ -219,6 +219,12 @@ enum Command {
         #[arg(long)]
         install: bool,
     },
+    /// Create a shortcut in the menu and on the desktop: to Physiqz Lab if it is installed, otherwise to physiqz
+    Shortcut {
+        /// Take the shortcuts away again
+        #[arg(long)]
+        remove: bool,
+    },
     /// Update physiqz, and Physiqz Lab if it is installed
     Update,
     /// Check every core against exact solutions and conservation laws
@@ -546,6 +552,7 @@ fn execute(host: &dyn Host, command: Command) -> Result<(String, bool)> {
             written(host, &p, &p["solution"], solution, output.as_deref(), json, language(host, lang.as_deref())?)?
         }
         Command::Lab { file, install } => desktop::lab(host, file.as_deref(), install)?,
+        Command::Shortcut { remove } => desktop::shortcut(host, remove)?,
         Command::Update => desktop::update(host)?,
         Command::Validate { markdown } => return validation(markdown),
         Command::Cores => list_cores(),

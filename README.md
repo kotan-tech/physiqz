@@ -25,7 +25,8 @@ npm install physiqz      # JavaScript, in Node.js and browsers
 npm install -g physiqz   # command line only
 ```
 
-`pqz update` brings it up to date, whichever way it was installed.
+`pqz update` brings it up to date, whichever way it was installed, and `pqz shortcut` puts it into the menu
+and on the desktop.
 
 ## Command line
 
@@ -250,6 +251,7 @@ pqz problem lens -g "fo=10 cm" -g "po=30 cm" -f qi --lang tr   # adım adım ç�
 pqz practice lens --lang tr              # yeni sayılarla alıştırma
 pqz validate                             # bütün çekirdekleri denetle
 pqz update                               # güncelle
+pqz shortcut                             # menüye ve masaüstüne kısayol oluştur
 ```
 
 ## License

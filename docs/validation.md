@@ -1,6 +1,6 @@
 # Validation report
 
-physiqz 0.0.5, dopri5, rtol 1e-9. Errors are relative.
+physiqz 0.0.6, dopri5, rtol 1e-9. Errors are relative.
 
 | Model | Case | Checked against | Error | Tolerance | Result |
 |---|---|---|---|---|---|

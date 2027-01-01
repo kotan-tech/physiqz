@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.0.6
+
+- `pqz shortcut` creates a shortcut in the menu and on the desktop, on Linux, Windows and macOS,
+  whether physiqz came from PyPI, crates.io, npm or an archive. It opens Physiqz Lab if that is
+  installed, otherwise a terminal in which `pqz` is ready. `pqz shortcut --remove` takes it away.
+
 ## 0.0.5
 
 - `pqz problem`: textbook problems solved step by step. Write what is given and what is asked; the
