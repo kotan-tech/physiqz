@@ -87,3 +87,22 @@ test("command line reads and writes files", () => {
   assert.equal(cli("nonsense").status, 2);
   assert.match(cli("--help").stdout, /Usage: physiqz/);
 });
+
+test("solving, optimising, maps, fits, chaos and exercises", () => {
+  const level = { speed: "20 m/s", height: "0 m" };
+  const near = (a, b, d = 1e-6) => assert.ok(Math.abs(a - b) < d, `${a} is not ${b}`);
+  const angle = ["0 deg", "90 deg"];
+  const found = engine.solve("projectile", { find: { angle }, target: { range: "30 m" }, parameters: level });
+  assert.equal(found.length, 2);
+  near(found[0].angle, Math.asin((30 * 9.80665) / 400) / 2);
+  near(engine.optimize("projectile", { find: { angle }, maximize: "range", parameters: level }).angle, Math.PI / 4, 1e-4);
+  const r = engine.run("oscillator", { stiffness: "12 N/m" });
+  const fit = engine.fit("oscillator", { data: { t: r.columns.t, x: r.columns.x }, find: { stiffness: ["1 N/m", "90 N/m"] } });
+  near(fit.parameters[0].value, 12);
+  const map = engine.stateMap("incline", { x: ["angle", "1 deg", "60 deg"], y: ["static_friction", 0.3, 1], steps: 5 });
+  assert.equal(map.cells.length, 25);
+  assert.ok(engine.lyapunov("double_pendulum").exponent > 0);
+  assert.match(engine.toToml("pendulum", { angle: "30 deg" }), /\[parameters\]/);
+  const question = { vary: [{ parameter: "speed", from: "5 m/s", to: "9 m/s", step: "1 m/s" }], ask: [{ quantity: "range" }], count: 3 };
+  assert.equal(engine.questions({ format: 1, model: "projectile", question }).exercises.length, 3);
+});

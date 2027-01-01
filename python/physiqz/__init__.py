@@ -18,8 +18,9 @@ from . import _physiqz
 
 __version__: str = _physiqz.VERSION
 __all__ = [
-    "Result", "check", "constants", "convert", "cores", "model", "models",
-    "quantities", "run", "sweep", "template", "uncertainty", "validate",
+    "Result", "check", "constants", "convert", "cores", "fit", "lyapunov", "model", "models",
+    "optimize", "quantities", "questions", "run", "solve", "state_map", "sweep", "template",
+    "to_toml", "uncertainty", "validate",
 ]
 
 #: A scenario file, scenario text (TOML or JSON), a mapping, or the name of a model.
@@ -126,6 +127,85 @@ def uncertainty(source: Source, samples: int | None = None, seed: int | None = N
     }
     result = json.loads(_physiqz.uncertainty(json.dumps(scenario)))
     return {s.pop("name"): s for s in result["summary"]}
+
+
+def _unknowns(find: Mapping[str, tuple[Any, Any]]) -> list[dict[str, Any]]:
+    return [{"parameter": name, "from": low, "to": high} for name, (low, high) in find.items()]
+
+
+def _with(section: str, value: Any, source: Source, parameters: Mapping[str, Any]) -> str:
+    scenario = json.loads(_scenario(source, parameters))
+    if value is not None:
+        scenario[section] = value
+    return json.dumps(scenario)
+
+
+def _solutions(text: str) -> list[dict[str, float]]:
+    return [{p["name"]: p["value"] for p in s["parameters"]} for s in json.loads(text)["solutions"]]
+
+
+def solve(source: Source, find: Mapping[str, tuple[Any, Any]] | None = None,
+          target: Mapping[str, Any] | None = None, require: tuple[str, ...] | list[str] = (),
+          points: int = 48, **parameters: Any) -> list[dict[str, float]]:
+    """All values of the unknowns that give the wanted results, in SI units.
+
+    >>> physiqz.solve("projectile", {"angle": ("0 deg", "90 deg")}, {"range": "30 m"})
+    """
+    section = None if find is None else {
+        "unknowns": _unknowns(find), "points": points, "require": list(require),
+        "targets": [{"quantity": q, "equals": v} for q, v in (target or {}).items()],
+    }
+    return _solutions(_physiqz.solve(_with("solve", section, source, parameters)))
+
+
+def optimize(source: Source, find: Mapping[str, tuple[Any, Any]] | None = None,
+             maximize: str | None = None, minimize: str | None = None,
+             require: tuple[str, ...] | list[str] = (), points: int = 48,
+             **parameters: Any) -> dict[str, float]:
+    """The values of the unknowns that make a result greatest or smallest, in SI units."""
+    section = None if find is None else {
+        "goal": "maximize" if maximize else "minimize", "quantity": maximize or minimize,
+        "unknowns": _unknowns(find), "require": list(require), "points": points,
+    }
+    return _solutions(_physiqz.optimize(_with("optimum", section, source, parameters)))[0]
+
+
+def state_map(source: Source, x: tuple[str, Any, Any] | None = None,
+              y: tuple[str, Any, Any] | None = None, steps: int = 41,
+              quantity: str | None = None, **parameters: Any) -> dict[str, Any]:
+    """What happens where over two parameters, each given as ``(name, from, to)``."""
+    section = None
+    if x is not None and y is not None:
+        axis = lambda a: {"parameter": a[0], "from": a[1], "to": a[2]}  # noqa: E731
+        section = {"x": axis(x), "y": axis(y), "steps": steps}
+        if quantity is not None:
+            section["quantity"] = quantity
+    return json.loads(_physiqz.map(_with("map", section, source, parameters)))
+
+
+def fit(source: Source, data: Mapping[str, Any] | None = None,
+        find: Mapping[str, tuple[Any, Any]] | None = None, **parameters: Any) -> dict[str, Any]:
+    """Fit unknowns to measured columns; ``data`` holds ``t`` and columns in SI units."""
+    section = None
+    if data is not None:
+        columns = {name: [None if v != v else float(v) for v in values] for name, values in data.items()}
+        section = {"unknowns": _unknowns(find or {}), "data": columns}
+    return json.loads(_physiqz.fit(_with("fit", section, source, parameters)))
+
+
+def lyapunov(source: Source, **parameters: Any) -> dict[str, Any]:
+    """Largest Lyapunov exponent: how fast neighbouring starts separate."""
+    return json.loads(_physiqz.lyapunov(_scenario(source, parameters)))
+
+
+def questions(source: Source, **parameters: Any) -> dict[str, Any]:
+    """Exercises with answers from a scenario with a ``question`` section."""
+    return json.loads(_physiqz.questions(_scenario(source, parameters)))
+
+
+def to_toml(source: Source, **parameters: Any) -> str:
+    """The scenario as the text of a TOML file."""
+    return _physiqz.to_toml(_scenario(source, parameters))
 
 
 def models() -> list[dict[str, Any]]:

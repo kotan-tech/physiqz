@@ -35,6 +35,10 @@ pub trait Problem: Sync {
         self.parameters().iter().map(|p| p.value).collect()
     }
 
+    fn lyapunov(&self, _p: &[f64], _settings: &Settings) -> Result<sim::Lyapunov> {
+        err(format!("the Lyapunov exponent is not available for {} yet", self.id()))
+    }
+
     fn index(&self, name: &str) -> Result<usize> {
         self.parameters().iter().position(|p| p.name == name).ok_or_else(|| {
             let names = self.parameters().iter().map(|p| p.name.as_ref());
@@ -89,6 +93,9 @@ impl Problem for ModelProblem {
     }
     fn run(&self, p: &[f64], settings: &Settings) -> Result<Run> {
         sim::run(self.model, p, settings)
+    }
+    fn lyapunov(&self, p: &[f64], settings: &Settings) -> Result<sim::Lyapunov> {
+        sim::lyapunov(self.model, p, settings)
     }
     fn index(&self, name: &str) -> Result<usize> {
         model::param_index(self.model.info(), name)

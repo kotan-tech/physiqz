@@ -374,3 +374,31 @@ fn overlapping_cores_agree() {
         assert!(c.passed, "{}: {} differs by {}", c.case, c.against, c.error);
     }
 }
+
+/// A weight pulled up to its pulley ends the run there; beyond it the straight piece of rope
+/// would have no length and no direction.
+#[test]
+fn rope_pulled_in_up_to_its_pulley() {
+    let r = setup(
+        r#"
+        [setup]
+        [[setup.body]]
+        id = "light"
+        mass = "1 kg"
+        position = ["0 m", "-1 m"]
+        [[setup.body]]
+        id = "heavy"
+        mass = "3 kg"
+        position = ["1 m", "-1 m"]
+        [[setup.rope]]
+        id = "rope"
+        from = "light"
+        to = "heavy"
+        over = [["0 m", "0 m"], ["1 m", "0 m"]]
+        "#,
+    );
+    assert_eq!(kinds(&r), ["jam"]);
+    let y = last(&r, "light.y");
+    assert!(y < 0.0 && y > -4e-3, "{y}");
+    near("time", last(&r, "t"), (2.0 * (1.0 + y) / (9.80665 / 2.0)).sqrt(), 1e-9);
+}

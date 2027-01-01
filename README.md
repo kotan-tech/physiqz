@@ -24,6 +24,8 @@ npm install physiqz      # JavaScript, in Node.js and browsers
 npm install -g physiqz   # command line only
 ```
 
+`pqz update` brings it up to date, whichever way it was installed.
+
 ## Command line
 
 `pqz` is short for `physiqz`.
@@ -37,6 +39,13 @@ pqz run throw.toml -o throw.csv              # save the data (.csv or .json)
 pqz sweep pendulum --over angle --from "1 deg" --to "170 deg" --steps 30
 pqz uncertainty pendulum --set length="0.752 +/- 0.001 m"
 pqz new setup -o my.toml                     # build a problem from parts
+pqz solve projectile --find "angle=0 deg..90 deg" --target "range=30 m"
+pqz optimize projectile --maximize range --find "angle=5 deg..85 deg"
+pqz map scenarios/slide_or_stay.toml -o map.svg         # what happens where
+pqz fit oscillator --data measured.csv --find "stiffness=1 N/m..100 N/m"
+pqz lyapunov double_pendulum --duration "400 s"          # how chaotic is it?
+pqz questions scenarios/quiz_projectile.toml -o quiz.xml # exercises: .md, .tex, Moodle .xml
+pqz plot pendulum --y theta -o figure.svg    # or .tex
 pqz validate                                 # check every core
 pqz cores                                    # which core answers for which law
 pqz quantities                               # names, units and signs used everywhere
@@ -57,6 +66,9 @@ Checks
   difference from exact solution  5.3e-8
   drift of energy / (m L^2)       1.7e-8
 ```
+
+Solving for unknowns, optimising, state maps, fitting, chaos and exercises are described in
+[Studies](https://github.com/bayramkotan/physiqz/blob/main/docs/studies.md).
 
 ## Build your own setup
 
@@ -98,6 +110,9 @@ r["x"], r["y"]              # columns as lists; also r.to_numpy() and r.to_panda
 s = physiqz.sweep("projectile", over="angle", start="10 deg", stop="80 deg", steps=71)
 u = physiqz.uncertainty("projectile", speed="20 +/- 0.1 m/s", samples=10000, seed=1)
 u["range"]["std_dev"]
+
+physiqz.solve("projectile", {"angle": ("0 deg", "90 deg")}, {"range": "30 m"}, speed="20 m/s")
+physiqz.fit("oscillator", {"t": t, "x": x}, {"stiffness": ("1 N/m", "100 N/m")})
 ```
 
 ## JavaScript
@@ -114,6 +129,7 @@ r.columns.x;                // Float64Array
 
 engine.sweep("projectile", { over: "angle", from: "10 deg", to: "80 deg", steps: 71 });
 engine.uncertainty("projectile", { samples: 1000, seed: 1, parameters: { speed: "20 +/- 0.1 m/s" } });
+engine.solve("projectile", { find: { angle: ["0 deg", "90 deg"] }, target: { range: "30 m" }, parameters: { speed: "20 m/s" } });
 ```
 
 Sweeps and Monte Carlo runs use one processor core here and all cores elsewhere.
@@ -132,7 +148,7 @@ speed = "45 m/s"
 drag_coefficient = 0.35
 
 [solver]
-method = "dopri5"      # or rk4, verlet, yoshida4
+method = "dopri5"      # or rk4, verlet, yoshida4, radau
 rtol = 1e-9
 samples = 201
 
@@ -199,7 +215,11 @@ pqz run pendulum --set angle="90 deg"    # simülasyon
 pqz new projectile -o atis.toml          # düzenlenecek senaryo dosyası
 pqz run atis.toml -o atis.csv            # veriyi kaydet
 pqz new setup -o duzenek.toml            # parçalardan düzenek kur
+pqz solve projectile --find "angle=0 deg..90 deg" --target "range=30 m"   # bilinmeyeni bul
+pqz map scenarios/slide_or_stay.toml -o harita.svg        # nerede ne olur
+pqz questions scenarios/quiz_projectile.toml -o soru.xml  # soru hazırla (.md, .tex, Moodle)
 pqz validate                             # bütün çekirdekleri denetle
+pqz update                               # güncelle
 ```
 
 ## License

@@ -128,6 +128,88 @@ pub fn run(model: &dyn Model, p: &[f64], settings: &Settings) -> Result<Run> {
     })
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct Lyapunov {
+    pub model: &'static str,
+    /// Rate at which neighbouring starts separate, in 1/s; greater than 0 in chaos.
+    pub exponent: f64,
+    /// Half the change of the estimate over the second half of the run.
+    pub error: f64,
+    /// Time in which a small difference grows tenfold, if it grows.
+    pub tenfold_time: Option<f64>,
+    pub t: Vec<f64>,
+    pub estimate: Vec<f64>,
+}
+
+/// Largest Lyapunov exponent after Benettin: a small difference is carried along with the motion
+/// and shortened again and again, and its growth is added up.
+pub fn lyapunov(model: &dyn Model, p: &[f64], settings: &Settings) -> Result<Lyapunov> {
+    let info = model.info();
+    model.check(p).map_err(|e| Error(format!("{}: {e}", info.id)))?;
+    let (y0, phase) = model.initial(p);
+    let n = y0.len();
+    let end = settings.duration.unwrap_or_else(|| model.duration(p) * 20.0);
+    // Sizes of the components, to weigh metres against metres per second.
+    let plain = Settings { duration: Some(end.min(model.duration(p) * 5.0)), samples: 2001, ..settings.clone() };
+    let tr = integrate(model, p, &plain, plain.duration.unwrap_or(end), plain.duration.unwrap_or(end))?.0;
+    if tr.events.iter().any(|e| !matches!(model.on_event(p, phase, e.index, e.t, &e.y), Action::Continue)) {
+        return err("the Lyapunov exponent needs a motion without impacts or stops");
+    }
+    let size: Vec<f64> = (0..n).map(|i| tr.y.iter().fold(1e-300f64, |m, y| m.max(y[i].abs()))).collect();
+    let norm = |d: &[f64]| d.iter().zip(&size).map(|(d, s)| (d / s).powi(2)).sum::<f64>().sqrt();
+    let rhs = |t: f64, z: &[f64], dz: &mut [f64]| {
+        let (y, d) = z.split_at(n);
+        let (dy, dd) = dz.split_at_mut(n);
+        model.rhs(p, phase, t, y, dy);
+        let e = 1e-6 / norm(d).max(1e-300);
+        let shift = |s: f64| -> Vec<f64> { y.iter().zip(d).map(|(y, d)| y + s * e * d).collect() };
+        let (mut a, mut b) = (vec![0.0; n], vec![0.0; n]);
+        model.rhs(p, phase, t, &shift(1.0), &mut a);
+        model.rhs(p, phase, t, &shift(-1.0), &mut b);
+        for (o, (a, b)) in dd.iter_mut().zip(a.iter().zip(&b)) {
+            *o = (a - b) / (2.0 * e);
+        }
+    };
+    let pieces = 2000;
+    let mut z = y0;
+    z.extend(size.iter().enumerate().map(|(i, s)| s * (1.0 + 0.3 * i as f64)));
+    let (mut t, mut sum, mut from) = (0.0, 0.0, 0.0);
+    let (mut times, mut estimate) = (Vec::new(), Vec::new());
+    let mut stepper = Stepper::new(Method::Dopri5, settings.rtol.max(1e-10), end, &z);
+    for k in 1..=pieces {
+        let stop = end * k as f64 / pieces as f64;
+        let d = norm(&z[n..]);
+        z[n..].iter_mut().for_each(|v| *v /= d);
+        stepper.at_least(&[size.clone(), size.clone()].concat());
+        let mut f0 = stepper.eval(&rhs, t, &z);
+        while stop - t > 1e-13 * end {
+            let seg = stepper.step(&rhs, t, &z, &f0, stop - t)?;
+            (t, z, f0) = (seg.t0 + seg.h, seg.y1, seg.f1);
+        }
+        t = stop;
+        // The first tenth only turns the difference into the direction of fastest growth.
+        if k <= pieces / 10 {
+            from = t;
+            continue;
+        }
+        sum += norm(&z[n..]).ln();
+        times.push(t);
+        estimate.push(sum / (t - from));
+    }
+    let exponent = estimate[estimate.len() - 1];
+    let late = &estimate[estimate.len() / 2..];
+    let (a, b) = late.iter().fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
+    let error = (b - a) / 2.0;
+    Ok(Lyapunov {
+        model: info.id,
+        exponent,
+        error,
+        tenfold_time: (exponent > 3.0 * error).then(|| std::f64::consts::LN_10 / exponent),
+        t: times,
+        estimate,
+    })
+}
+
 fn checks(model: &dyn Model, p: &[f64], tr: &Trajectory) -> Checks {
     let n = tr.y[0].len();
     let mut scale = vec![0.0f64; n];
@@ -219,6 +301,8 @@ fn integrate(
                 let gap = if next < s.samples { sample_time(next).min(end) } else { end } - t;
                 gap / (gap / step * (1.0 - 1e-12)).ceil().max(1.0)
             }
+            // The interpolant of radau is less exact than its steps.
+            _ if s.method == Method::Radau && next < s.samples => (sample_time(next).min(end) - t).max(1e-12 * end).min(end - t),
             _ => end - t,
         };
         let rhs = |t: f64, y: &[f64], dy: &mut [f64]| model.rhs(p, phase, t, y, dy);

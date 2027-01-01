@@ -125,6 +125,24 @@ def test_setup_from_python():
     assert any(q["name"] == "tension" for q in physiqz.quantities())
 
 
+def test_studies():
+    angles = physiqz.solve("projectile", {"angle": ("0 deg", "90 deg")}, {"range": "30 m"}, speed="20 m/s", height="0 m")
+    exact = math.asin(30 * 9.80665 / 400) / 2
+    assert [a["angle"] for a in angles] == pytest.approx([exact, math.pi / 2 - exact])
+    best = physiqz.optimize("projectile", {"angle": ("0 deg", "90 deg")}, maximize="range", speed="20 m/s", height="0 m")
+    assert best["angle"] == pytest.approx(math.pi / 4, abs=1e-4)
+    r = physiqz.run("oscillator", stiffness="12 N/m")
+    f = physiqz.fit("oscillator", {"t": r["t"], "x": r["x"]}, {"stiffness": ("1 N/m", "90 N/m")})
+    assert f["parameters"][0]["value"] == pytest.approx(12)
+    m = physiqz.state_map("incline", ("angle", "1 deg", "60 deg"), ("static_friction", 0.3, 1), steps=7)
+    assert len(m["cells"]) == 49
+    assert physiqz.lyapunov("double_pendulum")["exponent"] > 0
+    assert "[parameters]" in physiqz.to_toml("pendulum", angle="30 deg")
+    quiz = {"vary": [{"parameter": "speed", "from": "5 m/s", "to": "9 m/s", "step": "1 m/s"}],
+            "ask": [{"quantity": "range"}], "count": 3}
+    assert len(physiqz.questions({"model": "projectile", "question": quiz})["exercises"]) == 3
+
+
 def test_command_line():
     p = subprocess.run([sys.executable, "-m", "physiqz", "--version"], capture_output=True, text=True)
     assert p.stdout.strip() == f"physiqz {physiqz.__version__}"

@@ -1,5 +1,5 @@
 //! Integrators for y' = f(t, y): adaptive Dormand-Prince 5(4) with dense output, classical RK4,
-//! and the symplectic velocity-Verlet and Yoshida-4 schemes.
+//! the implicit Radau IIA 5 for stiff equations, and the symplectic velocity-Verlet and Yoshida-4 schemes.
 
 use super::error::{err, Result};
 use serde::{Deserialize, Serialize};
@@ -12,11 +12,13 @@ pub enum Method {
     Rk4,
     Verlet,
     Yoshida4,
+    /// Implicit, for stiff equations: fast decay beside slow motion.
+    Radau,
 }
 
 impl Method {
     pub fn adaptive(self) -> bool {
-        self == Method::Dopri5
+        matches!(self, Method::Dopri5 | Method::Radau)
     }
     /// Needs y = [positions, velocities] and forces that do not depend on velocity.
     pub fn symplectic(self) -> bool {
@@ -131,6 +133,7 @@ impl Stepper {
     pub fn step(&mut self, f: &Rhs, t: f64, y: &[f64], f0: &[f64], limit: f64) -> Result<Segment> {
         let seg = match self.method {
             Method::Dopri5 => self.dopri5(f, t, y, f0, limit)?,
+            Method::Radau => self.radau(f, t, y, f0, limit)?,
             Method::Rk4 => self.rk4(f, t, y, f0, limit),
             Method::Verlet => self.symplectic(f, t, y, f0, limit, &[1.0]),
             Method::Yoshida4 => {
@@ -186,6 +189,106 @@ impl Stepper {
         }
     }
 
+    /// Three-stage Radau IIA (E. Hairer, G. Wanner, Solving Ordinary Differential Equations II,
+    /// sec. IV.8), with a full Newton iteration on all stages.
+    fn radau(&mut self, f: &Rhs, t: f64, y: &[f64], f0: &[f64], limit: f64) -> Result<Segment> {
+        let n = y.len();
+        let s6 = 6f64.sqrt();
+        let c = [(4.0 - s6) / 10.0, (4.0 + s6) / 10.0, 1.0];
+        let a = [
+            [(88.0 - 7.0 * s6) / 360.0, (296.0 - 169.0 * s6) / 1800.0, (-2.0 + 3.0 * s6) / 225.0],
+            [(296.0 + 169.0 * s6) / 1800.0, (88.0 + 7.0 * s6) / 360.0, (-2.0 - 3.0 * s6) / 225.0],
+            [(16.0 - s6) / 36.0, (16.0 + s6) / 36.0, 1.0 / 9.0],
+        ];
+        let e = [(-13.0 - 7.0 * s6) / 3.0, (-13.0 + 7.0 * s6) / 3.0, -1.0 / 3.0];
+        let real = 3.0 + 3f64.powf(2.0 / 3.0) - 3f64.cbrt();
+        // Jacobian by differences, one column for each component.
+        let mut jac = vec![vec![0.0; n]; n];
+        for k in 0..n {
+            let d = 1e-7 * self.scale[k].max(y[k].abs()).max(1e-10);
+            let mut z = y.to_vec();
+            z[k] += d;
+            let d = z[k] - y[k];
+            for (row, (p, q)) in jac.iter_mut().zip(self.eval(f, t, &z).iter().zip(f0)) {
+                row[k] = (p - q) / d;
+            }
+        }
+        loop {
+            let wanted = self.h.min(self.h_max);
+            let h = wanted.min(limit);
+            if h <= 1e-15 * t.abs().max(1e-300) {
+                return err(format!("the step size became too small at t = {t:.6e} s"));
+            }
+            let scale: Vec<f64> = (0..n).map(|i| self.scale[i].max(y[i].abs()) * self.rtol + 1e-300).collect();
+            let size = |v: &[f64]| (v.iter().zip(scale.iter().cycle()).map(|(v, s)| (v / s).powi(2)).sum::<f64>() / v.len() as f64).sqrt();
+            // (1 - h A x J) dz = -(z - h A f(y + z))
+            let m: Vec<Vec<f64>> = (0..3 * n)
+                .map(|r| {
+                    (0..3 * n)
+                        .map(|k| f64::from(u8::from(r == k)) - h * a[r / n][k / n] * jac[r % n][k % n])
+                        .collect()
+                })
+                .collect();
+            let (Some(stages), Some(outer)) = (
+                Lu::new(m),
+                Lu::new((0..n).map(|r| (0..n).map(|k| if r == k { real / h } else { 0.0 } - jac[r][k]).collect()).collect()),
+            ) else {
+                self.rejected += 1;
+                self.h = h * 0.5;
+                continue;
+            };
+            let mut z = vec![0.0; 3 * n];
+            let (mut before, mut done) = (f64::INFINITY, false);
+            for _ in 0..12 {
+                let k: Vec<Vec<f64>> = (0..3)
+                    .map(|s| {
+                        let at: Vec<f64> = (0..n).map(|i| y[i] + z[s * n + i]).collect();
+                        self.eval(f, t + c[s] * h, &at)
+                    })
+                    .collect();
+                let rest = (0..3 * n).map(|r| h * (0..3).map(|s| a[r / n][s] * k[s][r % n]).sum::<f64>() - z[r]).collect();
+                let d = stages.solve(rest);
+                let change = size(&d);
+                for (z, d) in z.iter_mut().zip(&d) {
+                    *z += d;
+                }
+                if !change.is_finite() || change > 2.0 * before {
+                    break;
+                }
+                if change < 1e-3 {
+                    done = true;
+                    break;
+                }
+                before = change;
+            }
+            if !done {
+                self.rejected += 1;
+                self.h = h * 0.4;
+                continue;
+            }
+            let ze: Vec<f64> = (0..n).map(|i| (0..3).map(|s| e[s] * z[s * n + i]).sum::<f64>() / h).collect();
+            let y1: Vec<f64> = (0..n).map(|i| y[i] + z[2 * n + i]).collect();
+            let mut d = outer.solve(f0.iter().zip(&ze).map(|(f, z)| f + z).collect());
+            let mut error = size(&d);
+            if error > 1.0 {
+                // The first estimate is too great for very stiff parts.
+                let at: Vec<f64> = y.iter().zip(&d).map(|(y, d)| y + d).collect();
+                let f1 = self.eval(f, t, &at);
+                d = outer.solve(f1.iter().zip(&ze).map(|(f, z)| f + z).collect());
+                error = size(&d);
+            }
+            let factor = if error == 0.0 { 8.0 } else { 0.9 * error.powf(-0.25) };
+            if error <= 1.0 {
+                let factor = factor.clamp(0.2, 8.0);
+                self.h = if h < wanted { wanted.max(h * factor) } else { h * factor };
+                let f1 = self.eval(f, t + h, &y1);
+                return Ok(Segment::new(t, h, y, f0, y1, f1, vec![0.0; n]));
+            }
+            self.rejected += 1;
+            self.h = h * if error.is_finite() { factor.clamp(0.2, 0.9) } else { 0.2 };
+        }
+    }
+
     fn rk4(&mut self, f: &Rhs, t: f64, y: &[f64], k1: &[f64], h: f64) -> Segment {
         let shift = |k: &[f64], s: f64| y.iter().zip(k).map(|(a, b)| a + s * b).collect::<Vec<_>>();
         let k2 = self.eval(f, t + h / 2.0, &shift(k1, h / 2.0));
@@ -217,5 +320,49 @@ impl Stepper {
         }
         dz[..half].copy_from_slice(&z[half..]);
         Segment::new(t, h, y, f0, z, dz, vec![0.0; y.len()])
+    }
+}
+
+/// LU decomposition with row exchanges.
+struct Lu {
+    m: Vec<Vec<f64>>,
+    order: Vec<usize>,
+}
+
+impl Lu {
+    fn new(mut m: Vec<Vec<f64>>) -> Option<Lu> {
+        let n = m.len();
+        let mut order: Vec<usize> = (0..n).collect();
+        for c in 0..n {
+            let p = (c..n).max_by(|i, j| m[*i][c].abs().total_cmp(&m[*j][c].abs()))?;
+            m.swap(c, p);
+            order.swap(c, p);
+            if m[c][c] == 0.0 || !m[c][c].is_finite() {
+                return None;
+            }
+            let (head, tail) = m.split_at_mut(c + 1);
+            for row in tail {
+                let k = row[c] / head[c][c];
+                row[c] = k;
+                if k != 0.0 {
+                    for j in c + 1..n {
+                        row[j] -= k * head[c][j];
+                    }
+                }
+            }
+        }
+        Some(Lu { m, order })
+    }
+
+    fn solve(&self, b: Vec<f64>) -> Vec<f64> {
+        let n = b.len();
+        let mut x: Vec<f64> = self.order.iter().map(|i| b[*i]).collect();
+        for i in 0..n {
+            x[i] -= (0..i).map(|j| self.m[i][j] * x[j]).sum::<f64>();
+        }
+        for i in (0..n).rev() {
+            x[i] = (x[i] - (i + 1..n).map(|j| self.m[i][j] * x[j]).sum::<f64>()) / self.m[i][i];
+        }
+        x
     }
 }

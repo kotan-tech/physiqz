@@ -209,6 +209,20 @@ impl Link {
         sum
     }
 
+    /// Length of the shortest straight piece of a rope.
+    pub fn shortest_piece(&self, q: &[f64]) -> f64 {
+        let Link::Slack { path, .. } = self else { return f64::MAX };
+        let piece = |p: &[Node]| match (p[0], p[1]) {
+            (Node::Point(a), Node::Point(b)) => (place(q, a.body, a.at) - place(q, b.body, b.at)).norm(),
+            (Node::Wound { body, radius, .. }, Node::Point(e)) | (Node::Point(e), Node::Wound { body, radius, .. }) => {
+                let d = place(q, e.body, e.at) - super::geometry::v(q[3 * body], q[3 * body + 1]);
+                (d.dot(d) - radius * radius).max(0.0).sqrt()
+            }
+            _ => f64::MAX,
+        };
+        path.windows(2).map(piece).fold(f64::MAX, f64::min)
+    }
+
     /// Velocity the relation must have because of a motor.
     pub fn drive(&self) -> f64 {
         if let Link::Angles { speed, .. } = self { *speed } else { 0.0 }

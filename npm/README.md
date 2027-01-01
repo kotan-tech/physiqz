@@ -31,6 +31,7 @@ npx physiqz models
 npx physiqz run pendulum --set angle="90 deg"
 npx physiqz new projectile -o throw.toml
 npx physiqz run throw.toml -o throw.csv
+npx physiqz solve projectile --find "angle=0 deg..90 deg" --target "range=30 m"
 ```
 
 The models, the scenario format and the Python and Rust packages are described at

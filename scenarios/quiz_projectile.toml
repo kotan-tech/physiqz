@@ -1,0 +1,16 @@
+# pqz questions quiz_projectile.toml -o quiz.xml
+format = 1
+title = "Projectile motion"
+model = "mechanics.projectile"
+
+[parameters]
+height = "0 m"
+
+[question]
+text = "A ball is thrown from level ground at {speed} and {angle}. How far does it fly, and how high? Neglect the air."
+vary = [
+  { parameter = "speed", from = "10 m/s", to = "30 m/s", step = "1 m/s" },
+  { parameter = "angle", from = "20 deg", to = "70 deg", step = "5 deg" },
+]
+ask = [{ quantity = "range", unit = "m" }, { quantity = "max_height", unit = "m" }]
+count = 10

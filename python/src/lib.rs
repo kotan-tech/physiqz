@@ -44,6 +44,34 @@ mod _physiqz {
         text(py.detach(|| api::uncertainty(scenario)))
     }
     #[pyfunction]
+    fn solve(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::solve(scenario)))
+    }
+    #[pyfunction]
+    fn optimize(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::optimize(scenario)))
+    }
+    #[pyfunction]
+    fn map(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::map(scenario)))
+    }
+    #[pyfunction]
+    fn fit(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::fit(scenario)))
+    }
+    #[pyfunction]
+    fn lyapunov(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::lyapunov(scenario)))
+    }
+    #[pyfunction]
+    fn questions(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::questions(scenario)))
+    }
+    #[pyfunction]
+    fn to_toml(py: Python<'_>, scenario: &str) -> PyResult<String> {
+        text(py.detach(|| api::to_toml(scenario)))
+    }
+    #[pyfunction]
     fn validate(py: Python<'_>) -> PyResult<String> {
         text(py.detach(api::validate))
     }

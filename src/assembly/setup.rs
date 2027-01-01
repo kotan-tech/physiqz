@@ -359,8 +359,8 @@ impl Builder<'_> {
 
     /// Ids are used in the names of results and must be different.
     fn fresh(&self, w: &World, id: &str) -> Result<String> {
-        if id.is_empty() || !id.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '-')) {
-            return err(format!("'{id}' is no valid id: use letters, digits, _ and -"));
+        if id.is_empty() || id.chars().any(|c| c.is_whitespace() || c.is_control() || ".@|<>=$'\"{}[],;#".contains(c)) {
+            return err(format!("'{id}' is no valid id: no spaces and none of . @ | < > = $ ' \" {{ }} [ ] , ; #"));
         }
         let taken = w.bodies.iter().map(|b| &b.id).chain(w.links.iter().map(|l| &l.id));
         let taken = taken.chain(w.pulls.iter().map(|l| &l.id)).chain(w.ropes.iter().map(|l| &l.id));

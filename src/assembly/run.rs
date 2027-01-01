@@ -126,6 +126,8 @@ enum Watch {
     Rope(usize),
     Spring(usize),
     Rod(usize),
+    /// A tight rope, by its contact, is pulled in until an end is at a pulley.
+    Jam(usize),
     Stop(usize),
 }
 
@@ -149,6 +151,8 @@ struct Sim<'w> {
     links: Vec<bool>,
     ropes: Vec<bool>,
     modes: Vec<Mode>,
+    /// Length of a piece of rope, by contact, at which its end counts as being at the pulley.
+    jam: Vec<f64>,
     height: f64,
     unique: bool,
     events: Vec<EventRecord>,
@@ -163,7 +167,7 @@ pub fn check(w: &World) -> Result<()> {
 
 pub fn run(w: &World, s: &Settings) -> Result<Run> {
     if s.method != Method::Dopri5 {
-        return err("assemblies are solved with dopri5; remove 'method' from [solver]");
+        return err("setups are solved with dopri5; remove 'method' from [solver]");
     }
     let end = s.duration.unwrap_or(DURATION);
     let (run, stopped) = simulate(w, s, end, end)?;
@@ -210,6 +214,7 @@ impl<'w> Sim<'w> {
             links: vec![true; w.links.len()],
             ropes: vec![true; w.ropes.len()],
             modes: vec![Mode::Open; w.candidates.len()],
+            jam: w.candidates.iter().map(|c| (1e-3 * extent).min(0.5 * c.gap.shortest_piece(&w.q))).collect(),
             height: 0.0,
             unique: true,
             events: vec![],
@@ -329,6 +334,7 @@ impl<'w> Sim<'w> {
             ("tighten", [a]) => format!("{a} tightens"),
             ("slacken", [a]) => format!("{a} goes slack"),
             ("break", [a]) => format!("{a} breaks"),
+            ("jam", [a]) => format!("{a} is pulled in up to a pulley"),
             (_, [a, ..]) => format!("{a} reached"),
             _ => kind.into(),
         };
@@ -531,6 +537,9 @@ impl<'w> Sim<'w> {
                 Mode::Open => out.push(Watch::Gap(i)),
                 m => {
                     out.push(Watch::Force(i));
+                    if w.candidates[i].rope.is_some() {
+                        out.push(Watch::Jam(i));
+                    }
                     if w.candidates[i].pair.is_some() {
                         out.push(Watch::Face(i));
                     }
@@ -575,6 +584,7 @@ impl<'w> Sim<'w> {
             Watch::Rope(i) => w.ropes[i].strength - self.read(Read::Rope(i), y, t, a),
             Watch::Spring(i) => w.pulls[i].strength - self.read(Read::Pull(i), y, t, a),
             Watch::Rod(i) => w.links[i].strength - self.read(Read::Rod(i), y, t, a),
+            Watch::Jam(i) => w.candidates[i].gap.shortest_piece(q) - self.jam[i],
             Watch::Stop(i) => {
                 let d = self.read(stops[i], y, t, a) - w.stops[i].level;
                 if w.stops[i].falling { d } else { -d }
@@ -754,8 +764,12 @@ fn simulate(w: &World, s: &Settings, end: f64, span: f64) -> Result<(Run, bool)>
         }
         f0.clear();
         if let Some((_, k)) = found {
-            if let Watch::Stop(i) = watches[k] {
-                sim.log(t, "stop", &[w.stops[i].of.as_str()]);
+            if let Watch::Stop(_) | Watch::Jam(_) = watches[k] {
+                match watches[k] {
+                    Watch::Stop(i) => sim.log(t, "stop", &[w.stops[i].of.as_str()]),
+                    Watch::Jam(i) => sim.log(t, "jam", &[w.ropes[w.candidates[i].rope.expect("a rope")].id.as_str()]),
+                    _ => {}
+                }
                 y[..n].copy_from_slice(&q);
                 y[n..2 * n].copy_from_slice(&u);
                 stopped = true;
@@ -891,14 +905,33 @@ fn follow(sim: &Sim, m: &mut Tracked, seg: &Segment, upto: f64) {
     let at = |k: usize| upto * k as f64 / grid as f64;
     let (k, best) = (0..=grid).map(|k| (k, value(at(k)))).max_by(|a, b| a.1.total_cmp(&b.1)).expect("a grid");
     let mut top = best;
-    let (mut lo, mut hi) = (at(k.saturating_sub(1)), at((k + 1).min(grid)));
     // Only a peak that can beat the present one is worth refining.
     if best >= sign * m.scalar.value - best.abs() * 0.1 {
-        for _ in 0..40 {
-            let (a, b) = (lo + (hi - lo) / 3.0, hi - (hi - lo) / 3.0);
-            let (fa, fb) = (value(a), value(b));
-            top = top.max(fa).max(fb);
-            if fa < fb { lo = a } else { hi = b }
+        let point = |x: f64| (x, value(x));
+        let (lo, hi) = (at(k.saturating_sub(1)), at((k + 1).min(grid)));
+        let middle = if k == 0 || k == grid { point((lo + hi) / 2.0) } else { (at(k), best) };
+        let mut three = [point(lo), middle, point(hi)];
+        // Towards the peak of the parabola through three points, again and again.
+        for _ in 0..12 {
+            let [(x0, f0), (x1, f1), (x2, f2)] = three;
+            let (left, right) = ((f1 - f0) / (x1 - x0), (f2 - f1) / (x2 - x1));
+            let bend = (right - left) / (x2 - x0);
+            let peak = (x0 + x1) / 2.0 - left / (2.0 * bend);
+            if !(bend < 0.0 && peak > x0 && peak < x2) || (peak - x1).abs() < 1e-9 * (x2 - x0) {
+                break;
+            }
+            let new = point(peak);
+            let gain = new.1 - top;
+            top = top.max(new.1);
+            if gain.abs() <= 1e-14 * top.abs() {
+                break;
+            }
+            three = match (peak < x1, new.1 > f1) {
+                (true, true) => [three[0], new, three[1]],
+                (true, false) => [new, three[1], three[2]],
+                (false, true) => [three[1], new, three[2]],
+                (false, false) => [three[0], three[1], new],
+            };
         }
     }
     m.scalar.value = sign * (sign * m.scalar.value).max(top);
@@ -918,7 +951,7 @@ fn arm(sim: &Sim, watches: &[Watch], y: &[f64], t: f64, stops: &[Read]) -> (Vec<
 /// The earliest event in a step: its place in the step and its index.
 fn first(sim: &Sim, watches: &[Watch], levels: &[f64], armed: &mut [bool], muted: &mut [bool], seg: &Segment, stops: &[Read]) -> Option<(f64, usize)> {
     // The forces are only needed if something depends on them.
-    let forces = !watches.iter().all(|w| matches!(w, Watch::Gap(_) | Watch::Slide(_) | Watch::Face(_)));
+    let forces = !watches.iter().all(|w| matches!(w, Watch::Gap(_) | Watch::Slide(_) | Watch::Face(_) | Watch::Jam(_)));
     let state = |x: f64| {
         let (y, t) = (seg.at(x), seg.t0 + x * seg.h);
         let a = if forces { sim.solve(&y[..sim.n], &y[sim.n..2 * sim.n], t).0 } else { Answer::default() };

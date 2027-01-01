@@ -1,0 +1,22 @@
+# pqz map slide_or_stay.toml -o map.svg
+format = 1
+title = "How much friction keeps a block on a slope?"
+model = "assembly.planar"
+
+[parameters]
+mu = 0.3
+rise = "1 m"
+
+[setup]
+friction = "$mu"
+surface = [{ id = "slope", from = ["0 m", "0 m"], to = ["4 m", "$rise"] }]
+body = [{ id = "block", mass = "1 kg", size = ["0.4 m", "0.1 m"], on = "slope", along = "3 m" }]
+
+[solver]
+duration = "0.2 s"
+samples = 21
+
+[map]
+x = { parameter = "mu", from = 0, to = 1 }
+y = { parameter = "rise", from = "0.1 m", to = "4 m" }
+steps = 25

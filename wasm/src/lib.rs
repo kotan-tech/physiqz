@@ -59,6 +59,13 @@ fn dispatch(request: &[String]) -> Result<String> {
         ["run", s] => api::run(s)?.to_string(),
         ["sweep", s] => api::sweep(s)?.to_string(),
         ["uncertainty", s] => api::uncertainty(s)?.to_string(),
+        ["solve", s] => api::solve(s)?.to_string(),
+        ["optimize", s] => api::optimize(s)?.to_string(),
+        ["map", s] => api::map(s)?.to_string(),
+        ["fit", s] => api::fit(s)?.to_string(),
+        ["lyapunov", s] => api::lyapunov(s)?.to_string(),
+        ["questions", s] => api::questions(s)?.to_string(),
+        ["toml", s] => api::to_toml(s)?,
         ["validate"] => api::validate()?.to_string(),
         ["cores"] => api::cores()?.to_string(),
         ["quantities"] => api::quantities()?.to_string(),
@@ -80,6 +87,10 @@ mod command_line {
         fn write(path: *const u8, path_len: usize, text: *const u8, len: usize) -> i32;
         fn is_file(path: *const u8, path_len: usize) -> i32;
         fn print(stream: i32, text: *const u8, len: usize);
+        /// Value of a variable of the environment, or the system for an empty name; -1 if unset.
+        fn variable(name: *const u8, len: usize) -> i32;
+        /// Run a program given as a JSON list of strings: its exit code, or -1 - (length of the error text).
+        fn start(command: *const u8, len: usize, wait: i32) -> i32;
         fn take(to: *mut u8);
     }
 
@@ -111,6 +122,24 @@ mod command_line {
         }
         fn print_error(&self, text: &str) {
             unsafe { print(2, text.as_ptr(), text.len()) }
+        }
+        fn system(&self) -> String {
+            self.variable("").unwrap_or_default()
+        }
+        fn variable(&self, name: &str) -> Option<String> {
+            let len = unsafe { variable(name.as_ptr(), name.len()) };
+            (len >= 0).then(|| collect(len).ok()).flatten()
+        }
+        fn program(&self) -> String {
+            "npm".into()
+        }
+        fn start(&self, program: &str, arguments: &[&str], wait: bool) -> Result<i32, String> {
+            let list = [&[program], arguments].concat();
+            let text = serde_json::to_string(&list).map_err(|e| e.to_string())?;
+            match unsafe { start(text.as_ptr(), text.len(), i32::from(wait)) } {
+                code if code >= 0 => Ok(code),
+                code => collect(code).map(|_| 1),
+            }
         }
     }
 

@@ -4,6 +4,7 @@ use super::error::{err, Error, Result};
 use super::model::{resolve, Info};
 use super::problem::Problem;
 use super::ode::Method;
+use super::{question, study};
 use super::sim::Settings;
 use super::units::parse_quantity;
 use serde::{Deserialize, Serialize};
@@ -48,6 +49,16 @@ pub struct Scenario {
     pub sweep: Option<Sweep>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub uncertainty: Option<Uncertainty>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub solve: Option<study::Solve>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub optimum: Option<study::Optimum>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub map: Option<study::Map>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fit: Option<study::Fit>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<question::Question>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -201,6 +212,6 @@ pub fn template(info: &Info) -> String {
         let gap = " ".repeat(pad - p.name.len() - p.default.len());
         out += &format!("{} = \"{}\"{gap}  # {}\n", p.name, p.default, p.doc);
     }
-    out + "\n[solver]\nmethod = \"dopri5\"  # dopri5, rk4, verlet, yoshida4\nrtol = 1e-9\nsamples = 201\n\
+    out + "\n[solver]\nmethod = \"dopri5\"  # dopri5, rk4, verlet, yoshida4, radau\nrtol = 1e-9\nsamples = 201\n\
            # duration = \"10 s\"\n# step = \"1 ms\"        # required by rk4, verlet and yoshida4\n"
 }

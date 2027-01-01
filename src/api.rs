@@ -6,7 +6,7 @@ use crate::core::error::{Error, Result};
 use crate::core::model::{find, Model};
 use crate::core::scenario::{template as scenario_template, Scenario};
 use crate::core::problem::Problem;
-use crate::core::{analysis, constants, quantities, units};
+use crate::core::{analysis, constants, quantities, question, study, units};
 use crate::{models, VERSION};
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -96,6 +96,46 @@ pub fn check(text: &str) -> Result<Value> {
         scenario.sweep_values(problem.as_ref())?;
     }
     value(&scenario)
+}
+
+/// Values of the unknowns that reach the targets of [solve].
+pub fn solve(text: &str) -> Result<Value> {
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(study::solve(problem.as_ref(), &scenario)?)?)
+}
+
+/// Values of the unknowns that are best for the goal of [optimum].
+pub fn optimize(text: &str) -> Result<Value> {
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(study::optimize(problem.as_ref(), &scenario)?)?)
+}
+
+/// What happens where over the two parameters of [map].
+pub fn map(text: &str) -> Result<Value> {
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(study::map(problem.as_ref(), &scenario)?)?)
+}
+
+/// Values of the unknowns that fit the data of [fit].
+pub fn fit(text: &str) -> Result<Value> {
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(study::fit(problem.as_ref(), &scenario)?)?)
+}
+
+pub fn lyapunov(text: &str) -> Result<Value> {
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(problem.lyapunov(&problem.values(), &scenario.settings()?)?)?)
+}
+
+/// Exercises with answers after [question].
+pub fn questions(text: &str) -> Result<Value> {
+    let (scenario, problem) = load(text)?;
+    with_origin(&scenario, value(question::paper(problem.as_ref(), &scenario)?)?)
+}
+
+/// The scenario in TOML.
+pub fn to_toml(text: &str) -> Result<String> {
+    load(text)?.0.to_toml()
 }
 
 pub fn validate() -> Result<Value> {

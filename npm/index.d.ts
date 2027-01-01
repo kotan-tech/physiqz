@@ -12,7 +12,7 @@ export interface Scenario {
   /** Bodies, connections and surfaces of an assembly; see docs/setups.md. */
   setup?: Record<string, unknown>;
   solver?: {
-    method?: "dopri5" | "rk4" | "verlet" | "yoshida4";
+    method?: "dopri5" | "rk4" | "verlet" | "yoshida4" | "radau";
     rtol?: number;
     step?: string;
     duration?: string;
@@ -26,6 +26,11 @@ export interface Scenario {
     spacing?: "linear" | "log";
   };
   uncertainty?: { samples?: number; seed?: number };
+  solve?: unknown;
+  optimum?: unknown;
+  map?: unknown;
+  fit?: unknown;
+  question?: unknown;
 }
 
 /** The name of a model, scenario text (TOML or JSON), or a scenario. */
@@ -132,6 +137,44 @@ export class Engine {
     source: Source,
     options?: { samples?: number; seed?: number; parameters?: Parameters },
   ): Record<string, Spread>;
+  /** All values of the unknowns that give the wanted results, in SI units. */
+  solve(source: Source, options?: {
+    find?: Record<string, [Quantity, Quantity]>;
+    target?: Parameters;
+    /** Conditions such as "rope.tension@max < 20 N". */
+    require?: string[];
+    points?: number;
+    parameters?: Parameters;
+  }): Record<string, number>[];
+  /** The values of the unknowns that make a result greatest or smallest. */
+  optimize(source: Source, options?: {
+    find?: Record<string, [Quantity, Quantity]>;
+    maximize?: string;
+    minimize?: string;
+    require?: string[];
+    points?: number;
+    parameters?: Parameters;
+  }): Record<string, number>;
+  /** What happens where over two parameters, each given as [name, from, to]. */
+  stateMap(source: Source, options?: {
+    x?: [string, Quantity, Quantity];
+    y?: [string, Quantity, Quantity];
+    steps?: number;
+    quantity?: string;
+    parameters?: Parameters;
+  }): any;
+  /** Fit unknowns to measured columns in SI units; `t` is the time. */
+  fit(source: Source, options?: {
+    data?: Record<string, ArrayLike<number>>;
+    find?: Record<string, [Quantity, Quantity]>;
+    parameters?: Parameters;
+  }): any;
+  /** Largest Lyapunov exponent: how fast neighbouring starts separate. */
+  lyapunov(source: Source, parameters?: Parameters): any;
+  /** Exercises with answers from a scenario with a `question` section. */
+  questions(source: Source, parameters?: Parameters): any;
+  /** The scenario as the text of a TOML file. */
+  toToml(source: Source, parameters?: Parameters): string;
   /** Check a scenario without running it and return its normal form. */
   check(source: Source, parameters?: Parameters): Scenario;
   models(): ModelInfo[];

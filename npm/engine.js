@@ -28,6 +28,11 @@ export class Result {
   }
 }
 
+const unknowns = (find) =>
+  Object.entries(find).map(([parameter, [from, to]]) => ({ parameter, from, to }));
+const solutions = (result) =>
+  result.solutions.map((s) => Object.fromEntries(s.parameters.map((p) => [p.name, p.value])));
+
 export class Engine {
   #wasm;
 
@@ -81,6 +86,51 @@ export class Engine {
     if (seed !== undefined) scenario.uncertainty.seed = seed;
     const { summary } = this.#json("uncertainty", JSON.stringify(scenario));
     return Object.fromEntries(summary.map(({ name, ...rest }) => [name, rest]));
+  }
+
+  #with(section, value, source, parameters) {
+    const scenario = this.#scenario(source, parameters);
+    if (value !== undefined) scenario[section] = value;
+    return JSON.stringify(scenario);
+  }
+
+  solve(source, { find, target = {}, require = [], points = 48, parameters } = {}) {
+    const section = find && {
+      unknowns: unknowns(find),
+      targets: Object.entries(target).map(([quantity, equals]) => ({ quantity, equals })),
+      require,
+      points,
+    };
+    return solutions(this.#json("solve", this.#with("solve", section, source, parameters)));
+  }
+
+  optimize(source, { find, maximize, minimize, require = [], points = 48, parameters } = {}) {
+    const goal = maximize ? "maximize" : "minimize";
+    const section = find && { goal, quantity: maximize ?? minimize, unknowns: unknowns(find), require, points };
+    return solutions(this.#json("optimize", this.#with("optimum", section, source, parameters)))[0];
+  }
+
+  stateMap(source, { x, y, steps = 41, quantity, parameters } = {}) {
+    const axis = ([parameter, from, to]) => ({ parameter, from, to });
+    const section = x && y && { x: axis(x), y: axis(y), steps, quantity };
+    return this.#json("map", this.#with("map", section, source, parameters));
+  }
+
+  fit(source, { data, find = {}, parameters } = {}) {
+    const columns = data && Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Array.from(v)]));
+    return this.#json("fit", this.#with("fit", columns && { unknowns: unknowns(find), data: columns }, source, parameters));
+  }
+
+  lyapunov(source, parameters) {
+    return this.#json("lyapunov", this.#with("", undefined, source, parameters));
+  }
+
+  questions(source, parameters) {
+    return this.#json("questions", this.#with("", undefined, source, parameters));
+  }
+
+  toToml(source, parameters) {
+    return this.#call("toml", this.#with("", undefined, source, parameters));
   }
 
   check(source, parameters) {

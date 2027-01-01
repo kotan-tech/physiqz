@@ -1,0 +1,12 @@
+# pqz solve hit_the_target.toml
+format = 1
+title = "Which angles reach a target 30 m away?"
+model = "mechanics.projectile"
+
+[parameters]
+speed = "20 m/s"
+height = "0 m"
+
+[solve]
+unknowns = [{ parameter = "angle", from = "0 deg", to = "90 deg" }]
+targets = [{ quantity = "range", equals = "30 m" }]

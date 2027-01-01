@@ -184,7 +184,7 @@ fn collect(runs: &[Vec<Scalar>]) -> Vec<(Scalar, Vec<f64>)> {
 }
 
 /// Evaluate `f(0..n)` on all cores; the order, and the error reported, do not depend on timing.
-fn parallel<T: Send>(n: usize, f: impl Fn(usize) -> Result<T> + Sync) -> Result<Vec<T>> {
+pub(crate) fn parallel<T: Send>(n: usize, f: impl Fn(usize) -> Result<T> + Sync) -> Result<Vec<T>> {
     let threads = if cfg!(target_family = "wasm") {
         1
     } else {

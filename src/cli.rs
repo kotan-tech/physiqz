@@ -5,12 +5,14 @@ use crate::core::error::{err, Error, Result};
 use crate::core::model::find;
 use crate::core::ode::Method;
 use crate::core::scenario::{Scenario, Spacing, Sweep, Uncertainty, Value as Param, FORMAT};
-use crate::core::{analysis, constants, quantities};
+use crate::core::{analysis, constants, draw, quantities, question, study};
 use crate::models;
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use std::ffi::OsString;
 use std::fmt::Write as _;
 use std::path::Path;
+
+mod desktop;
 
 #[derive(Parser)]
 #[command(name = "physiqz", bin_name = "physiqz", version, about = "Physics simulation engine")]
@@ -65,7 +67,113 @@ enum Command {
         #[arg(long)]
         seed: Option<u64>,
     },
-    /// Check every model against exact solutions and conservation laws
+    /// Find the values that give a wanted result
+    Solve {
+        #[command(flatten)]
+        common: Common,
+        /// Unknown and where to look for it, for example "angle=0 deg..90 deg" (repeatable)
+        #[arg(long, value_name = "NAME=A..B")]
+        find: Vec<String>,
+        /// Wanted result, for example "range=30 m" or "b.vy@end=-2 m/s" (repeatable)
+        #[arg(long, value_name = "QUANTITY=VALUE")]
+        target: Vec<String>,
+        /// Condition a solution must meet, for example "rope.tension@max < 20 N" (repeatable)
+        #[arg(long, value_name = "CONDITION")]
+        require: Vec<String>,
+        /// Places searched first
+        #[arg(long)]
+        points: Option<usize>,
+    },
+    /// Find the values that make a result greatest or smallest
+    Optimize {
+        #[command(flatten)]
+        common: Common,
+        #[arg(long, value_name = "QUANTITY", conflicts_with = "minimize")]
+        maximize: Option<String>,
+        #[arg(long, value_name = "QUANTITY")]
+        minimize: Option<String>,
+        /// Unknown and where to look for it, for example "angle=0 deg..90 deg" (repeatable)
+        #[arg(long, value_name = "NAME=A..B")]
+        find: Vec<String>,
+        /// Condition to keep, for example "rope.tension@max < 20 N" (repeatable)
+        #[arg(long, value_name = "CONDITION")]
+        require: Vec<String>,
+        /// Places searched first
+        #[arg(long)]
+        points: Option<usize>,
+    },
+    /// Show what happens where over two parameters; draws .svg
+    Map {
+        #[command(flatten)]
+        common: Common,
+        #[arg(long, value_name = "NAME=A..B")]
+        x: Option<String>,
+        #[arg(long, value_name = "NAME=A..B")]
+        y: Option<String>,
+        /// Cells in each direction
+        #[arg(long)]
+        steps: Option<usize>,
+        /// A result whose sign also separates regions, for example "b.vy@end"
+        #[arg(long)]
+        quantity: Option<String>,
+    },
+    /// Fit parameters to measured data
+    Fit {
+        #[command(flatten)]
+        common: Common,
+        /// CSV file with a column t and columns named as in a run; units in brackets, "x [cm]"
+        #[arg(long)]
+        data: Option<String>,
+        /// Unknown and where to look for it, for example "stiffness=1 N/m..100 N/m" (repeatable)
+        #[arg(long, value_name = "NAME=A..B")]
+        find: Vec<String>,
+    },
+    /// Measure chaos: how fast neighbouring starts separate
+    Lyapunov(Common),
+    /// Draw columns of a run as .svg or .tex
+    Plot {
+        #[command(flatten)]
+        common: Common,
+        /// Column on the horizontal axis; time if left out
+        #[arg(long)]
+        x: Option<String>,
+        /// Column to draw (repeatable)
+        #[arg(long)]
+        y: Vec<String>,
+    },
+    /// Make exercises with random numbers and answers; saves .md, .tex or Moodle .xml
+    Questions {
+        #[command(flatten)]
+        common: Common,
+        /// Drawn parameter with its range and step, for example "speed=10 m/s..30 m/s..1 m/s"
+        #[arg(long, value_name = "NAME=A..B..STEP")]
+        vary: Vec<String>,
+        /// Asked result, with its unit if it is not SI: "range" or "range:cm" (repeatable)
+        #[arg(long, value_name = "QUANTITY")]
+        ask: Vec<String>,
+        #[arg(long)]
+        count: Option<usize>,
+        #[arg(long)]
+        seed: Option<u64>,
+        /// The exercise in your words; {speed} stands for the value of the parameter speed
+        #[arg(long)]
+        text: Option<String>,
+        /// Accepted relative error
+        #[arg(long)]
+        tolerance: Option<f64>,
+    },
+    /// Open Physiqz Lab, the app; 'pqz run' without anything else does the same
+    #[command(visible_aliases = ["app", "gui"])]
+    Lab {
+        /// Scenario to open
+        file: Option<String>,
+        /// Install the app, or its newest version
+        #[arg(long)]
+        install: bool,
+    },
+    /// Update physiqz, and Physiqz Lab if it is installed
+    Update,
+    /// Check every core against exact solutions and conservation laws
     Validate {
         /// Print a Markdown report
         #[arg(long)]
@@ -100,13 +208,13 @@ struct Common {
     samples: Option<usize>,
     #[arg(long, value_enum)]
     method: Option<MethodArg>,
-    /// Relative tolerance of dopri5
+    /// Relative tolerance of dopri5 and radau
     #[arg(long)]
     rtol: Option<f64>,
-    /// Step of the fixed-step methods; greatest step of dopri5
+    /// Step of the fixed-step methods; greatest step of dopri5 and radau
     #[arg(long)]
     step: Option<String>,
-    /// Save the data as .csv or .json
+    /// Save the result; the ending chooses the format (.csv or .json, others where named)
     #[arg(short, long)]
     output: Option<String>,
     /// Print the full result as JSON
@@ -120,6 +228,7 @@ enum MethodArg {
     Rk4,
     Verlet,
     Yoshida4,
+    Radau,
 }
 
 /// Files and terminal of the machine the command line runs on. WebAssembly has none of its own.
@@ -129,6 +238,13 @@ pub trait Host {
     fn is_file(&self, path: &str) -> bool;
     fn print(&self, text: &str);
     fn print_error(&self, text: &str);
+    /// "linux", "windows", "macos" or another name.
+    fn system(&self) -> String;
+    fn variable(&self, name: &str) -> Option<String>;
+    /// Path of this program with links resolved, or "npm" for the package of that name.
+    fn program(&self) -> String;
+    /// Run a program in this terminal and return its exit code, or only start it.
+    fn start(&self, program: &str, arguments: &[&str], wait: bool) -> std::result::Result<i32, String>;
     fn print_usage(&self, e: &clap::Error) {
         let text = e.render().to_string();
         if e.use_stderr() { self.print_error(&text) } else { self.print(&text) }
@@ -156,6 +272,32 @@ impl Host for Native {
     fn print_error(&self, text: &str) {
         eprint!("{text}");
     }
+    fn system(&self) -> String {
+        std::env::consts::OS.into()
+    }
+    fn variable(&self, name: &str) -> Option<String> {
+        std::env::var(name).ok().filter(|v| !v.is_empty())
+    }
+    fn program(&self) -> String {
+        let path = std::env::current_exe().and_then(|p| p.canonicalize());
+        path.map(|p| p.display().to_string()).unwrap_or_default()
+    }
+    fn start(&self, program: &str, arguments: &[&str], wait: bool) -> std::result::Result<i32, String> {
+        let mut command = std::process::Command::new(program);
+        command.args(arguments);
+        if wait {
+            return command.status().map(|s| s.code().unwrap_or(1)).map_err(|e| e.to_string());
+        }
+        #[cfg(windows)]
+        {
+            // A window of its own, which outlives this one.
+            use std::os::windows::process::CommandExt;
+            command.creation_flags(0x10);
+        }
+        #[cfg(not(windows))]
+        command.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        command.spawn().map(|_| 0).map_err(|e| e.to_string())
+    }
     fn print_usage(&self, e: &clap::Error) {
         let _ = e.print();
     }
@@ -167,6 +309,10 @@ pub fn run(args: impl IntoIterator<Item = impl Into<OsString> + Clone>) -> i32 {
 }
 
 pub fn run_on(host: &dyn Host, args: impl IntoIterator<Item = impl Into<OsString> + Clone>) -> i32 {
+    let mut args: Vec<OsString> = args.into_iter().map(Into::into).collect();
+    if args.len() == 2 && args[1] == "run" {
+        args[1] = "lab".into();
+    }
     let cli = match Cli::try_parse_from(args) {
         Ok(cli) => cli,
         Err(e) => {
@@ -226,6 +372,119 @@ fn execute(host: &dyn Host, command: Command) -> Result<(String, bool)> {
             scenario.uncertainty = Some(spec);
             uncertainty(host, &common, &scenario)?
         }
+        Command::Solve { common, find, target, require, points } => {
+            let mut s = common.scenario(host)?;
+            if !find.is_empty() || !target.is_empty() {
+                s.solve = Some(study::Solve {
+                    unknowns: unknowns(&find)?,
+                    targets: target.iter().map(|t| {
+                        let (quantity, equals) = pair(t, "QUANTITY=VALUE")?;
+                        Ok(study::Target { quantity, equals: Param::Text(equals) })
+                    }).collect::<Result<_>>()?,
+                    require,
+                    points: points.unwrap_or(48),
+                });
+            } else if s.solve.is_none() {
+                return err("say what to find: --find \"angle=0 deg..90 deg\" --target \"range=30 m\", or use a [solve] section");
+            }
+            let problem = crate::problem(&s)?;
+            let r = study::solve(problem.as_ref(), &s)?;
+            let names = s.solve.iter().flat_map(|x| &x.targets).map(|t| t.quantity.clone()).collect::<Vec<_>>();
+            solutions(host, &common, &s, problem.title(), &r, &names, api::solve)?
+        }
+        Command::Optimize { common, maximize, minimize, find, require, points } => {
+            let mut s = common.scenario(host)?;
+            let goal = match (maximize, minimize) {
+                (Some(q), _) => Some((study::Goal::Maximize, q)),
+                (_, Some(q)) => Some((study::Goal::Minimize, q)),
+                _ => None,
+            };
+            if let Some((goal, quantity)) = goal {
+                s.optimum = Some(study::Optimum { goal, quantity, unknowns: unknowns(&find)?, require, points: points.unwrap_or(48) });
+            } else if s.optimum.is_none() {
+                return err("say what is best: --maximize range --find \"angle=0 deg..90 deg\", or use an [optimum] section");
+            }
+            let problem = crate::problem(&s)?;
+            let r = study::optimize(problem.as_ref(), &s)?;
+            let names: Vec<String> = s.optimum.iter().map(|o| o.quantity.clone()).collect();
+            solutions(host, &common, &s, problem.title(), &r, &names, api::optimize)?
+        }
+        Command::Map { common, x, y, steps, quantity } => {
+            let mut s = common.scenario(host)?;
+            if let (Some(x), Some(y)) = (&x, &y) {
+                s.map = Some(study::Map { x: unknown(x)?, y: unknown(y)?, steps: 41, quantity: None });
+            }
+            let Some(m) = &mut s.map else {
+                return err("give both axes: --x \"load=1 kg..3 kg\" --y \"friction=0..1\", or use a [map] section");
+            };
+            m.steps = steps.unwrap_or(m.steps);
+            m.quantity = quantity.or(m.quantity.take());
+            state_map(host, &common, &s)?
+        }
+        Command::Fit { common, data, find } => {
+            let mut s = common.scenario(host)?;
+            if let Some(path) = &data {
+                let data = measured(&read(host, path)?).map_err(|e| Error(format!("{path}: {e}")))?;
+                s.fit = Some(study::Fit { unknowns: unknowns(&find)?, data });
+            } else if s.fit.is_none() {
+                return err("give the data: --data file.csv --find \"stiffness=1 N/m..100 N/m\", or use a [fit] section");
+            }
+            fitted(host, &common, &s)?
+        }
+        Command::Lyapunov(common) => chaos(host, &common)?,
+        Command::Plot { common, x, y } => {
+            let s = common.scenario(host)?;
+            let problem = crate::problem(&s)?;
+            let run = problem.run(&problem.values(), &s.settings()?)?;
+            let title = s.title.clone().unwrap_or_else(|| problem.title().into());
+            let Some(path) = &common.output else { return err("name the figure: -o figure.svg or -o figure.tex") };
+            let picture = match ending(path).as_str() {
+                "svg" => draw::svg(&run, &title, x.as_deref(), &y)?,
+                "tex" => draw::latex(&run, &title, x.as_deref(), &y)?,
+                _ => return err("a figure must end in .svg or .tex"),
+            };
+            save(host, path, &picture)?
+        }
+        Command::Questions { common, vary, ask, count, seed, text, tolerance } => {
+            let mut s = common.scenario(host)?;
+            if !vary.is_empty() || !ask.is_empty() {
+                let mut ranges = Vec::new();
+                for v in &vary {
+                    let (parameter, range) = pair(v, "NAME=A..B..STEP")?;
+                    let parts: Vec<&str> = range.split("..").map(str::trim).collect();
+                    let [a, b, step] = parts[..] else { return err(format!("'{v}' is not NAME=A..B..STEP")) };
+                    let text = |x: &str| Param::Text(x.into());
+                    ranges.push(question::Vary { parameter, from: text(a), to: text(b), step: text(step) });
+                }
+                let ask = ask.iter().map(|a| match a.rsplit_once(':') {
+                    Some((q, u)) => question::Ask { quantity: q.trim().into(), unit: Some(u.trim().into()) },
+                    None => question::Ask { quantity: a.clone(), unit: None },
+                });
+                s.question = Some(question::Question { text: None, vary: ranges, ask: ask.collect(), count: 10, seed: 1, tolerance: 0.02 });
+            }
+            let Some(q) = &mut s.question else {
+                return err("say what changes and what is asked: --vary \"speed=10 m/s..30 m/s..1 m/s\" --ask range, or use a [question] section");
+            };
+            q.count = count.unwrap_or(q.count);
+            q.seed = seed.unwrap_or(q.seed);
+            q.tolerance = tolerance.unwrap_or(q.tolerance);
+            q.text = text.or(q.text.take());
+            let problem = crate::problem(&s)?;
+            let paper = question::paper(problem.as_ref(), &s)?;
+            match &common.output {
+                None if common.json => pretty(&api::questions(&json_text(&s)?)?)?,
+                None => paper.markdown(),
+                Some(path) => save(host, path, &match ending(path).as_str() {
+                    "md" => paper.markdown(),
+                    "tex" => paper.latex(),
+                    "xml" => paper.moodle(),
+                    "json" => pretty(&api::questions(&json_text(&s)?)?)?,
+                    _ => return err("the exercises must end in .md, .tex, .xml (Moodle) or .json"),
+                })?,
+            }
+        }
+        Command::Lab { file, install } => desktop::lab(host, file.as_deref(), install)?,
+        Command::Update => desktop::update(host)?,
         Command::Validate { markdown } => return validation(markdown),
         Command::Cores => list_cores(),
         Command::Quantities => table(
@@ -283,6 +542,7 @@ impl Common {
                 MethodArg::Rk4 => Method::Rk4,
                 MethodArg::Verlet => Method::Verlet,
                 MethodArg::Yoshida4 => Method::Yoshida4,
+                MethodArg::Radau => Method::Radau,
             };
         }
         Ok(s)
@@ -314,6 +574,176 @@ impl Common {
         }
         Ok(if note.is_empty() { text } else { format!("{text}\n{note}") })
     }
+}
+
+fn ending(path: &str) -> String {
+    Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase()
+}
+
+fn pretty(v: &serde_json::Value) -> Result<String> {
+    serde_json::to_string_pretty(v).map(|s| s + "\n").map_err(|e| Error(e.to_string()))
+}
+
+fn pair(text: &str, form: &str) -> Result<(String, String)> {
+    let Some((a, b)) = text.split_once('=') else { return err(format!("'{text}' is not {form}")) };
+    Ok((a.trim().into(), b.trim().into()))
+}
+
+fn unknown(text: &str) -> Result<study::Unknown> {
+    let (parameter, range) = pair(text, "NAME=A..B")?;
+    let Some((a, b)) = range.split_once("..") else { return err(format!("'{text}' is not NAME=A..B")) };
+    Ok(study::Unknown { parameter, from: Param::Text(a.trim().into()), to: Param::Text(b.trim().into()) })
+}
+
+fn unknowns(texts: &[String]) -> Result<Vec<study::Unknown>> {
+    texts.iter().map(|t| unknown(t)).collect()
+}
+
+/// Columns of a CSV file in SI units. Separated by commas, semicolons (then also with decimal
+/// commas) or tabs; an empty cell is a gap.
+fn measured(text: &str) -> Result<std::collections::BTreeMap<String, Vec<f64>>> {
+    let mut lines = text.trim_start_matches('\u{feff}').lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#'));
+    let Some(head) = lines.next() else { return err("the file is empty") };
+    let sign = ['\t', ';', ','].into_iter().find(|c| head.contains(*c)).unwrap_or(',');
+    let mut names = Vec::new();
+    for h in head.split(sign) {
+        let h = h.trim().trim_matches('"');
+        let (name, unit) = match h.split_once('[') {
+            Some((n, u)) => (n.trim(), u.trim_end_matches(']').trim()),
+            None => (h, ""),
+        };
+        names.push((name.to_string(), crate::core::units::parse_unit(unit)?.factor));
+    }
+    let mut out: Vec<Vec<f64>> = vec![Vec::new(); names.len()];
+    for (k, line) in lines.enumerate() {
+        let cells: Vec<&str> = line.split(sign).map(str::trim).collect();
+        if cells.len() != names.len() {
+            return err(format!("row {} has {} cells, the first one {}", k + 2, cells.len(), names.len()));
+        }
+        for ((cell, column), (_, factor)) in cells.iter().zip(&mut out).zip(&names) {
+            let cell = if sign == ',' { cell.to_string() } else { cell.replace(',', ".") };
+            column.push(match cell.as_str() {
+                "" => f64::NAN,
+                c => c.parse::<f64>().map_err(|_| Error(format!("'{c}' in row {} is not a number", k + 2)))? * factor,
+            });
+        }
+    }
+    Ok(names.into_iter().map(|n| n.0).zip(out).collect())
+}
+
+fn solutions(
+    host: &dyn Host,
+    common: &Common,
+    s: &Scenario,
+    title: &str,
+    r: &study::SolveResult,
+    names: &[String],
+    json: fn(&str) -> Result<serde_json::Value>,
+) -> Result<String> {
+    let mut rows = Vec::new();
+    if let Some(first) = r.solutions.first() {
+        let head = first.parameters.iter().map(|p| if p.unit == "1" { p.name.to_string() } else { format!("{} [{}]", p.name, p.unit) });
+        rows.push(head.chain(names.iter().cloned()).collect::<Vec<_>>());
+    }
+    for x in &r.solutions {
+        rows.push(x.parameters.iter().map(|p| p.value).chain(x.reached.iter().copied()).map(number).collect());
+    }
+    let mut out = heading(s, title);
+    if r.solutions.is_empty() {
+        out += "  no solution\n";
+    }
+    // Angles are easier to judge in degrees.
+    let mut degrees = Vec::new();
+    for x in &r.solutions {
+        for p in x.parameters.iter().filter(|p| p.unit == "rad") {
+            degrees.push(vec![p.name.to_string(), format!("{} deg", number(p.value.to_degrees()))]);
+        }
+    }
+    out += &table(rows.clone());
+    if !degrees.is_empty() {
+        out += "\n";
+        out += &table(degrees);
+    }
+    if !r.notes.is_empty() {
+        let _ = write!(out, "\nNotes\n{}", r.notes.iter().map(|n| format!("  {n}\n")).collect::<String>());
+    }
+    let text = json_text(s)?;
+    common.finish(host, out, || json(&text), || rows.iter().map(|r| r.join(",") + "\n").collect())
+}
+
+fn state_map(host: &dyn Host, common: &Common, s: &Scenario) -> Result<String> {
+    let problem = crate::problem(s)?;
+    let r = study::map(problem.as_ref(), s)?;
+    let title = s.title.as_deref().unwrap_or(problem.title());
+    let signs: Vec<char> = ('A'..='Z').chain('a'..='z').collect();
+    let sign = |k: usize| signs.get(k).copied().unwrap_or('?');
+    let n = r.x.values.len();
+    let mut out = heading(s, problem.title());
+    let _ = writeln!(out, "  {} [{}] upwards from {} to {}", r.y.name, r.y.unit, number(r.y.values[0]), number(r.y.values[n - 1]));
+    let _ = writeln!(out, "  {} [{}] to the right from {} to {}\n", r.x.name, r.x.unit, number(r.x.values[0]), number(r.x.values[n - 1]));
+    if n <= 61 {
+        for j in (0..n).rev() {
+            let _ = writeln!(out, "  {}", (0..n).map(|i| sign(r.cells[j * n + i])).collect::<String>());
+        }
+        out.push('\n');
+    }
+    out += &table(r.regions.iter().enumerate().map(|(i, g)| vec![sign(i).to_string(), format!("{:.1} %", 100.0 * g.share), g.label.clone()]).collect());
+    if let (Some(path), false) = (&common.output, common.json) {
+        if ending(path) == "svg" {
+            return Ok(out + "\n" + &save(host, path, &draw::map_svg(&r, title))?);
+        }
+    }
+    let text = json_text(s)?;
+    common.finish(host, out, || api::map(&text), || {
+        let mut out = format!("{} [{}],{} [{}],region", r.x.name, r.x.unit, r.y.name, r.y.unit);
+        if let Some(q) = &r.quantity {
+            let _ = write!(out, ",{} [{}]", q.name, q.unit);
+        }
+        out.push('\n');
+        for (k, c) in r.cells.iter().enumerate() {
+            let _ = write!(out, "{},{},\"{}\"", r.x.values[k % n], r.y.values[k / n], r.regions[*c].label.replace('"', "'"));
+            if let Some(q) = &r.quantity {
+                let _ = write!(out, ",{}", q.values[k]);
+            }
+            out.push('\n');
+        }
+        out
+    })
+}
+
+fn fitted(host: &dyn Host, common: &Common, s: &Scenario) -> Result<String> {
+    let problem = crate::problem(s)?;
+    let r = study::fit(problem.as_ref(), s)?;
+    let rows: Vec<Vec<String>> = r
+        .parameters
+        .iter()
+        .map(|p| vec![p.name.to_string(), number(p.value), format!("+/- {}", p.error.map_or("?".into(), |e| format!("{e:.1e}"))), unit(&p.unit).into(), p.description.to_string()])
+        .collect();
+    let mut out = heading(s, problem.title()) + &table(rows);
+    let _ = writeln!(out, "\nR^2 = {:.6}", r.r_squared);
+    out += &table(r.residuals.iter().map(|c| vec![format!("typical distance of {}", c.name), format!("{} {}", number(c.values[0]), unit(&c.unit))]).collect());
+    out += &r.notes.iter().map(|n| format!("  {n}\n")).collect::<String>();
+    let text = json_text(s)?;
+    common.finish(host, out, || api::fit(&text), || {
+        let head = "parameter,value,standard_error,unit\n".to_string();
+        head + &r.parameters.iter().map(|p| format!("{},{},{},{}\n", p.name, p.value, p.error.unwrap_or(f64::NAN), p.unit)).collect::<String>()
+    })
+}
+
+fn chaos(host: &dyn Host, common: &Common) -> Result<String> {
+    let s = common.scenario(host)?;
+    let problem = crate::problem(&s)?;
+    let r = problem.lyapunov(&problem.values(), &s.settings()?)?;
+    let mut out = heading(&s, problem.title());
+    let _ = writeln!(out, "  largest Lyapunov exponent  {} +/- {:.1e}  1/s", number(r.exponent), r.error);
+    out += &match r.tenfold_time {
+        Some(t) => format!("  chaotic: a small difference grows tenfold in about {} s\n", number(t)),
+        None => "  no sign of chaos: small differences do not grow exponentially\n".into(),
+    };
+    let text = json_text(&s)?;
+    common.finish(host, out, || api::lyapunov(&text), || {
+        csv(vec![("t", "s", r.t.as_slice()), ("estimate", "1/s", r.estimate.as_slice())])
+    })
 }
 
 fn simulate(host: &dyn Host, common: &Common) -> Result<String> {

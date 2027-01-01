@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.0.4
+
+- `pqz solve`: find the values that give a wanted result, all of them, or learn why there are none.
+  `pqz optimize`: the best values, with conditions to keep. `pqz map`: what happens where over two
+  parameters. `pqz fit`: parameters from measured data, with their errors. See `docs/studies.md`.
+- `pqz lyapunov`: largest Lyapunov exponent. `pqz questions`: exercises with random numbers and
+  answers as Markdown, LaTeX or Moodle XML. `pqz plot`: figures as SVG or LaTeX.
+- All of these also as sections of a scenario, in Python and in JavaScript.
+- `method = "radau"`: implicit solver for very strongly damped models.
+- `pqz update` updates physiqz however it was installed. `pqz lab` opens the app Physiqz Lab.
+- Setups: a run ends with the event `jam` when a tight rope has pulled an end up to its pulley;
+  before, such runs took minutes or failed. Finding extremes is several times faster. Names of parts
+  may use any alphabet.
+
 ## 0.0.3
 
 - Setups: build a problem from parts (`model = "assembly.planar"`): boxes, discs, rods and points;

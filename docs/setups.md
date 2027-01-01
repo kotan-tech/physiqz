@@ -56,7 +56,8 @@ Columns are named `body.x`, `.y`, `.angle`, `.vx`, `.vy`, `.omega`; `rope.tensio
 - `[[setup.stop]]`: `when` (a column) with `below` or `above` ends the run at that moment.
 
 Events carry a machine-readable `kind`: `hit`, `leave`, `slide`, `hold`, `tighten`, `slacken`,
-`break`, `stop`.
+`break`, `stop`, `jam`. A `jam` ends the run: an end of a tight rope has been pulled in up to its
+pulley.
 
 ## What it can be trusted with
 

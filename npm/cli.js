@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync, statSync, writeFileSync, writeSync } from "node:fs";
 import { send } from "./engine.js";
 
@@ -42,6 +43,26 @@ const host = {
     }),
   is_file: (path, n) => Number(statSync(text(path, n), { throwIfNoEntry: false })?.isFile() ?? false),
   print: (stream, at, len) => writeAll(stream, new Uint8Array(wasm.memory.buffer, at, len)),
+  variable: (name, n) => {
+    const systems = { win32: "windows", darwin: "macos" };
+    const value = n ? process.env[text(name, n)] : (systems[process.platform] ?? process.platform);
+    return value ? hold(new TextEncoder().encode(value), false) : -1;
+  },
+  start: (at, n, wait) =>
+    attempt(() => {
+      const [program, ...rest] = JSON.parse(text(at, n));
+      if (wait) {
+        // npm is a script on Windows and needs a shell there.
+        const shell = process.platform === "win32" && program === "npm";
+        const done = spawnSync(program, rest, { stdio: "inherit", shell });
+        if (done.error) throw done.error;
+        return done.status ?? 1;
+      }
+      const child = spawn(program, rest, { stdio: "ignore", detached: true });
+      if (child.pid === undefined) throw new Error(`cannot start ${program}`);
+      child.unref();
+      return 0;
+    }),
   take: (to) => new Uint8Array(wasm.memory.buffer, to, pending.length).set(pending),
 };
 
