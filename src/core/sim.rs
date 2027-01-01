@@ -204,7 +204,7 @@ pub fn lyapunov(model: &dyn Model, p: &[f64], settings: &Settings) -> Result<Lya
         model: info.id,
         exponent,
         error,
-        tenfold_time: (exponent > 3.0 * error).then(|| std::f64::consts::LN_10 / exponent),
+        tenfold_time: (exponent > 3.0 * error).then_some(std::f64::consts::LN_10 / exponent),
         t: times,
         estimate,
     })
